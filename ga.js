@@ -76,3 +76,10 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
   }
 })();
+
+/* Decor de sărbători (fulgi, brăduț, instalație): /craciun.js se activează singur 1 dec – 7 ian. */
+(function () {
+  var s = document.createElement("script");
+  s.src = "/craciun.js"; s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
