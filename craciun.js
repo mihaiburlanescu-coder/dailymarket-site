@@ -59,7 +59,9 @@
     var lights = document.createElement('div');
     lights.className = 'dml-xmas dml-lights';
     lights.setAttribute('aria-hidden', 'true');
-    var w = window.innerWidth;
+    // fereastra poate raporta lățime 0 dacă pagina se încarcă în fundal: folosim un minim sigur
+    var w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0,
+                     (window.screen && screen.width) || 0, 1200);
     var pas = mobil ? 34 : 42;
     var n = Math.ceil(w / pas) + 1;
     // firul în formă de ghirlandă
@@ -68,7 +70,7 @@
       var x0 = i * pas, x1 = x0 + pas;
       path += ' Q' + (x0 + pas / 2) + ' 16 ' + x1 + ' 4';
     }
-    lights.innerHTML = '<svg viewBox="0 0 ' + (n * pas) + ' 34" preserveAspectRatio="none">' +
+    lights.innerHTML = '<svg viewBox="0 0 ' + (n * pas) + ' 34" style="width:' + (n * pas) + 'px">' +
       '<path d="' + path + '" fill="none" stroke="#2f3b2f" stroke-width="1.6"/></svg>';
     for (var j = 0; j < n; j++) {
       var b = document.createElement('span');
