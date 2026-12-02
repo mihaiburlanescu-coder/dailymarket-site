@@ -36,7 +36,7 @@ ASSET_SLUG = {"SP500": ("sp500", "sp500"), "NASDAQ100": ("nasdaq100", "nasdaq100
               "GOLD": ("gold", "aur"), "SILVER": ("silver", "argint"), "EURUSD": ("eurusd", "eurusd"),
               "GBPUSD": ("gbpusd", "gbpusd"), "USDJPY": ("usdjpy", "usdjpy"), "NVIDIA": ("nvidia", "nvidia"),
               "GOOGLE": ("google", "google"), "MICROSOFT": ("microsoft", "microsoft"), "C3AI": ("c3ai", "c3ai"), "INFINEON": ("infineon", "infineon"),
-              "BTCUSD": ("bitcoin", "bitcoin")}
+              "BTCUSD": ("bitcoin", "bitcoin"), "ETHUSD": ("ethereum", "ethereum")}
 
 
 def sb(path: str):

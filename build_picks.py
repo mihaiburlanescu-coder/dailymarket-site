@@ -17,7 +17,7 @@ NAME = {
     "de": {"WTI": "Öl (WTI)", "GOLD": "Gold", "SILVER": "Silber"},
 }
 LABEL = {"NASDAQ100": "Nasdaq 100", "EURUSD": "EUR/USD", "GBPUSD": "GBP/USD", "USDJPY": "USD/JPY", "NVIDIA": "Nvidia", "GOOGLE": "Google", "MICROSOFT": "Microsoft",
-         "C3AI": "C3.ai", "INFINEON": "Infineon", "BTCUSD": "Bitcoin"}
+         "C3AI": "C3.ai", "INFINEON": "Infineon", "BTCUSD": "Bitcoin", "ETHUSD": "Ethereum"}
 MON = {"ro": ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
        "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
        "de": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]}
