@@ -77,8 +77,10 @@
   }
 })();
 
-/* Decor de sărbători (fulgi, brăduț, instalație): /craciun.js se activează singur 1 dec – 7 ian. */
-(function () {
+/* Decor de sărbători (fulgi, brăduț, instalație): OPRIT la cererea proprietarului (03.12.2026).
+   Pentru repornire: DML_CRACIUN = true aici si in /craciun.js. */
+var DML_CRACIUN = false;
+if (DML_CRACIUN) (function () {
   var s = document.createElement("script");
   s.src = "/craciun.js"; s.defer = true;
   (document.head || document.documentElement).appendChild(s);

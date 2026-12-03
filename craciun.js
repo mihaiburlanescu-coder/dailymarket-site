@@ -7,6 +7,10 @@
  * nu pornește deloc animația.
  */
 (function () {
+  // OPRIT la cererea proprietarului (03.12.2026): nicio animatie, niciun brad, nici cu ?craciun=1.
+  // Pentru repornire: pune true.
+  var ACTIV = false;
+  if (!ACTIV) return;
   var CONFIG = {
     startLuna: 12, startZi: 1,   // 1 decembrie
     stopLuna: 1,   stopZi: 7,    // 7 ianuarie (inclusiv)
