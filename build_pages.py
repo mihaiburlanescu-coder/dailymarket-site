@@ -10,6 +10,7 @@ Pagini noi: se genereaza doar ce lipseste + ultimele zile (care se pot actualiza
 from __future__ import annotations
 
 from tools_menu import header as menu_header
+from tools_tabs import upgrade as upgrade_tabs
 import html
 import json
 import re
@@ -196,7 +197,7 @@ def report_desc(full_html: str, lang: str, d: str) -> str:
 
 def build_report(row: dict, lang: str, prev_d: str | None, next_d: str | None, has: dict) -> None:
     d = row["session_date"]
-    src = row["html_en"] if lang == "en" else row["html"]
+    src = upgrade_tabs(row["html_en"] if lang == "en" else row["html"], lang)
     u = UI[lang]
     title = (f"Market report for {long_date(d, 'en')}: SP500, DAX, gold, oil, EUR/USD, Nvidia | Daily Market" if lang == "en"
              else f"Raportul piețelor, {long_date(d, 'ro')}: SP500, DAX, aur, petrol, EUR/USD | Daily Market")

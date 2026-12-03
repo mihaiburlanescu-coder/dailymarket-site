@@ -136,6 +136,10 @@
   .risk .rbar{height:6px;border-radius:999px;background:var(--line);position:relative;overflow:hidden}
   .risk .rbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;opacity:.8}
   .risk .rbar s{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.5}
+  .risk .rshort[hidden],.risk .rfull[hidden]{display:none}
+  .risk .rmore{margin:10px auto 0;display:inline-flex;align-items:center;gap:6px;align-self:center;background:transparent;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;cursor:pointer}
+  .risk .rmore:hover{border-color:var(--muted)}
+  #riskBox:not(.rexp) #riskRows{justify-content:flex-start}
   .risk .rlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin-top:8px}
   .risk .rlg>span{display:inline-flex;align-items:center;gap:5px}
   .risk .rnote{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}
@@ -596,8 +600,36 @@ const FULL_CSS = "<style>body>div:first-of-type{max-width:none!important;padding
   ".nd-tile{padding:8px 7px!important}.nd-tile .v{font-size:12px!important;letter-spacing:0!important}}" +
   "@media (max-width:380px){.nd-tile{padding:7px 5px!important}.nd-tile .v{font-size:11px!important}}" +
   // telefoane: tab-urile raportului pe un singur rand, derulabil lateral (in loc de 3 randuri)
-  "@media (max-width:640px){.dm-bar{flex-wrap:nowrap!important;scrollbar-width:none}.dm-bar::-webkit-scrollbar{display:none}.dm-bar>label{flex:0 0 auto;white-space:nowrap}}</style>";
-const frameHtml = h => h.replace("<head>", "<head><base target='_blank'>" + FONT_CSS + FULL_CSS);
+  "@media (max-width:640px){.dm-bar{flex-wrap:nowrap!important;scrollbar-width:none}.dm-bar::-webkit-scrollbar{display:none}.dm-bar>label,.dm-dd>span{flex:0 0 auto;white-space:nowrap}}</style>";
+// rapoartele mai vechi (bara cu 7 taburi) primesc la afisare acelasi meniu ca cele noi: Daily Brief + „Analize ▾”
+const DM_CSS_BASE = ".dm-tabs>input{position:absolute;opacity:0;pointer-events:none}"
+  + ".dm-bar{position:sticky;top:0;z-index:5;background:#f3f4f6;padding:8px 0;display:flex;gap:6px;align-items:center}"
+  + ".dm-bar label,.dm-dd>span{flex:0 0 auto;padding:9px 14px;border-radius:999px;background:#fff;border:1px solid #e5e7eb;"
+  + "font-weight:700;font-size:13.5px;cursor:pointer;color:#374151;user-select:none;display:inline-block}"
+  + ".dm-bar label:hover,.dm-dd>span:hover{border-color:#9ca3af}.dm-panel{display:none}"
+  + ".dm-dd{position:relative;outline:none}.dm-dd>span b{font-weight:700;display:none}.dm-dd>span i{font-style:normal;margin-left:4px;opacity:.7}"
+  + ".dm-menu{display:none;position:absolute;left:0;top:100%;padding-top:6px;min-width:190px;z-index:6}"
+  + ".dm-menu>div{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 28px rgba(17,24,39,.14);padding:6px}"
+  + ".dm-dd:hover .dm-menu,.dm-dd:focus .dm-menu,.dm-dd:focus-within .dm-menu{display:block}"
+  + ".dm-menu label{display:block;border:0;border-radius:8px;padding:9px 12px;background:transparent}"
+  + ".dm-menu label:hover{background:#f3f4f6}"
+  + "#dm-brf:checked~.dm-bar label[for=dm-brf]{background:#111827;color:#fff;border-color:#111827}"
+  + "#dm-brf:checked~.dm-panels #dmp-brf{display:block}";
+function upgradeTabs(h) {
+  if (!h || h.includes("dm-dd")) return h;
+  const m = h.match(/<div class="dm-bar">((?:<label for="dm-[a-z]+">[^<]*<\/label>)+)<\/div>/);
+  if (!m) return h;
+  const rest = [...m[1].matchAll(/<label for="dm-([a-z]+)">([^<]*)<\/label>/g)].map(x => [x[1], x[2]]).filter(x => x[0] !== "brf");
+  const css = DM_CSS_BASE + rest.map(([k]) => `#dm-${k}:checked~.dm-bar .dm-dd>span{background:#111827;color:#fff;border-color:#111827}`
+    + `#dm-${k}:checked~.dm-bar .dm-dd>span b.c-${k}{display:inline}`
+    + `#dm-${k}:checked~.dm-bar .dm-menu label[for=dm-${k}]{background:#f3f4f6;color:#111827}`
+    + `#dm-${k}:checked~.dm-panels #dmp-${k}{display:block}`).join("");
+  const bar = `<div class="dm-bar"><label for="dm-brf">Daily Brief</label><div class="dm-dd" tabindex="0"><span>${L("Analysis", "Analize", "Analysen")}`
+    + rest.map(([k, t]) => `<b class="c-${k}">: ${t}</b>`).join("") + `<i aria-hidden="true">▾</i></span><div class="dm-menu"><div>`
+    + rest.map(([k, t]) => `<label for="dm-${k}">${t}</label>`).join("") + `</div></div></div></div>`;
+  return h.replace(m[0], () => bar).replace(/<style>\.dm-tabs>input\{[\s\S]*?<\/style>/, () => `<style>${css}</style>`);
+}
+const frameHtml = h => upgradeTabs(h).replace("<head>", "<head><base target='_blank'>" + FONT_CSS + FULL_CSS);
 function longDate(d) {
   const dt = new Date(d + "T12:00:00");
   return RO ? `${ZILE[dt.getDay()]}, ${dt.getDate()} ${LUNI[dt.getMonth()]} ${dt.getFullYear()}`
@@ -1080,18 +1112,36 @@ function renderRisk(summary, news, today) {
   const box = $("riskBox");
   const rows = (summary || []).filter(x => x.m != null && x.vc);
   if (!today || !rows.length) { box.hidden = true; return; }
-  let h = "";
+  const row = x => {
+    const w = Math.min(100, x.vx / 2 * 100);
+    const tip = L(`${dec1(x.vx)}× the normal of the last year`, `de ${dec1(x.vx)} ori normalul ultimului an`, `${dec1(x.vx)}-fach des Normalwerts des letzten Jahres`);
+    return `<div class="rrow" title="${esc(tip)}"><i class="rdot" style="background:${RISK_COL[x.vc]}"></i><span class="rn">${esc(RISK_NAME[x.k] || x.l)}</span>`
+      + `<span class="rm">±${dec1(x.m)}%</span><span class="rbar"><i style="width:${w}%;background:${RISK_COL[x.vc]}"></i><s></s></span></div>`;
+  };
+  // varianta scurta: 5 piete alese aleatoriu la fiecare vizita; „See more” arata lista completa, pe grupe
+  const pick5 = rows.slice();
+  for (let i = pick5.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pick5[i], pick5[j]] = [pick5[j], pick5[i]]; }
+  let short = `<div class="rshort">${pick5.slice(0, 5).map(row).join("")}</div>`;
+  let full = "";
   for (const [g, gl] of RISK_GRP) {
     const rs = rows.filter(x => x.g === g);
     if (!rs.length) continue;
-    h += `<div class="rgrp">${gl}</div>` + rs.map(x => {
-      const w = Math.min(100, x.vx / 2 * 100);
-      const tip = L(`${dec1(x.vx)}× the normal of the last year`, `de ${dec1(x.vx)} ori normalul ultimului an`, `${dec1(x.vx)}-fach des Normalwerts des letzten Jahres`);
-      return `<div class="rrow" title="${esc(tip)}"><i class="rdot" style="background:${RISK_COL[x.vc]}"></i><span class="rn">${esc(RISK_NAME[x.k] || x.l)}</span>`
-        + `<span class="rm">±${dec1(x.m)}%</span><span class="rbar"><i style="width:${w}%;background:${RISK_COL[x.vc]}"></i><s></s></span></div>`;
-    }).join("");
+    full += `<div class="rgrp">${gl}</div>` + rs.map(row).join("");
   }
-  $("riskRows").innerHTML = h;
+  const more = rows.length > 5;
+  $("riskRows").innerHTML = more ? short + `<div class="rfull" hidden>${full}</div>`
+    + `<button type="button" class="rmore" aria-expanded="false">${esc(L("See more", "Vezi mai multe", "Mehr anzeigen"))} <span aria-hidden="true">▾</span></button>` : full;
+  const btn = $("riskRows").querySelector(".rmore");
+  if (btn) btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    $("riskRows").querySelector(".rshort").hidden = open;
+    $("riskRows").querySelector(".rfull").hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.innerHTML = esc(open ? L("Show less", "Arată mai puține", "Weniger anzeigen") : L("See more", "Vezi mai multe", "Mehr anzeigen"))
+      + ` <span aria-hidden="true">${open ? "▴" : "▾"}</span>`;
+    box.classList.toggle("rexp", open);
+    fitRight();
+  });
   box.hidden = false;
   fitRight();
 }
@@ -1099,7 +1149,7 @@ function fitRight() {   // semaforul se intinde pana la baza cardului pickului; 
   const pick = $("pickBox"), rb = $("riskBox");
   if (!pick || rb.hidden) return;
   rb.style.minHeight = "";
-  if (window.innerWidth < 900) return;
+  if (window.innerWidth < 900 || !rb.classList.contains("rexp")) return;
   rb.style.minHeight = Math.round(pick.getBoundingClientRect().height) + "px";
 }
 try { new ResizeObserver(() => fitRight()).observe($("pickBox")); } catch (e) {}
