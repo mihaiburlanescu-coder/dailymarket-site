@@ -598,28 +598,47 @@ function insMenu(d, fit) {
   const st = d.createElement("style");
   st.textContent = ".dm-bar .dm-ins>span{background:#fff!important;color:#374151!important;border-color:#e5e7eb!important}.dm-bar .dm-ins>span:hover{border-color:#9ca3af!important}"
     + ".dm-ins .dm-menu{left:auto;right:0}@media(min-width:520px){.dm-ins .dm-menu{left:0;right:auto}}"
-    + ".dm-ins .dm-menu>div{min-width:300px;padding:6px 6px 8px}"
-    + ".dm-ins .ig{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;padding:10px 12px 4px}"
-    + ".dm-ins .ig:first-child{padding-top:4px}.dm-ins .il{display:grid;grid-template-columns:1fr 1fr;gap:1px}"
-    + "@media(min-width:620px){.dm-ins .dm-menu>div{min-width:420px}.dm-ins .il{grid-template-columns:1fr 1fr 1fr}}"
-    + ".dm-ins button{all:unset;display:block;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#374151;white-space:nowrap}"
-    + ".dm-ins button:hover,.dm-ins button:focus-visible{background:#f3f4f6;color:#111827}";
+    + ".dm-ins .dm-menu>div,.dm-subm>div{min-width:300px;padding:6px 6px 8px}"
+    + ".ig{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;padding:10px 12px 4px}"
+    + ".ig:first-child{padding-top:4px}.il{display:grid;grid-template-columns:1fr 1fr;gap:1px}"
+    + "@media(min-width:620px){.dm-ins .dm-menu>div,.dm-subm>div{min-width:420px}.il{grid-template-columns:1fr 1fr 1fr}}"
+    + ".dm-bar button[data-ins]{all:unset;display:block;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#374151;white-space:nowrap}"
+    + ".dm-bar button[data-ins]:hover,.dm-bar button[data-ins]:focus-visible{background:#f3f4f6;color:#111827}"
+    // „Analize”: fiecare sectiune cu randuri pe instrument primeste un submeniu cu simbolurile (› la dreapta)
+    + ".dm-sub{position:relative;display:flex;align-items:center;border-radius:8px;outline:none}"
+    + ".dm-sub>label{flex:1}.dm-sub>.arr{padding:9px 10px;color:#9ca3af;font-weight:800;cursor:pointer}"
+    + ".dm-sub:hover{background:#f9fafb}.dm-sub:hover>.arr,.dm-sub:focus-within>.arr{color:#111827}"
+    + ".dm-subm{display:none;position:absolute;left:100%;top:-6px;padding-left:6px;z-index:7}"
+    + ".dm-subm>div{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 28px rgba(17,24,39,.14)}"
+    + ".dm-sub:hover>.dm-subm,.dm-sub:focus-within>.dm-subm{display:block}"
+    + "@media(max-width:619px){.dm-sub{flex-wrap:wrap}.dm-subm{position:static;padding:0 0 6px;flex-basis:100%}"
+    + ".dm-subm>div{box-shadow:none;min-width:0!important;background:#f9fafb}.dm-sub:hover>.dm-subm{display:none}.dm-sub:focus-within>.dm-subm{display:block}}";
   d.head.appendChild(st);
+  const listHtml = tab => RISK_GRP.concat([["", L("Other", "Altele", "Weitere")]]).map(([g, gl]) => {
+    const ks = keys.filter(k => (INS_GRP[k] || "") === g);
+    return ks.length ? `<div class="ig">${esc(gl)}</div><div class="il">`
+      + ks.map(k => `<button type="button" data-ins="${esc(k)}"${tab ? ` data-tab="${tab}"` : ""}>${esc(RISK_NAME[k] || k)}</button>`).join("") + "</div>" : "";
+  }).join("");
   const w = d.createElement("div");
   w.className = "dm-dd dm-ins"; w.tabIndex = 0;
-  w.innerHTML = `<span>${esc(L("Markets", "Piețe", "Märkte"))}<i aria-hidden="true">▾</i></span><div class="dm-menu"><div>`
-    + RISK_GRP.concat([["", L("Other", "Altele", "Weitere")]]).map(([g, gl]) => {
-        const ks = keys.filter(k => (INS_GRP[k] || "") === g);
-        return ks.length ? `<div class="ig">${esc(gl)}</div><div class="il">`
-          + ks.map(k => `<button type="button" data-ins="${esc(k)}">${esc(RISK_NAME[k] || k)}</button>`).join("") + "</div>" : "";
-      }).join("") + "</div></div>";
+  w.innerHTML = `<span>${esc(L("Markets", "Piețe", "Märkte"))}<i aria-hidden="true">▾</i></span><div class="dm-menu"><div>${listHtml("")}</div></div>`;
   bar.appendChild(w);
-  w.addEventListener("click", ev => {
+  const am = bar.querySelector(".dm-dd:not(.dm-ins) .dm-menu > div");
+  if (am) for (const lab of [...am.querySelectorAll("label[for]")]) {
+    const tab = lab.getAttribute("for");
+    if (!["dm-sen", "dm-pre", "dm-opt", "dm-teh", "dm-exp"].includes(tab)) continue;
+    const row = d.createElement("div");
+    row.className = "dm-sub"; row.tabIndex = 0;
+    lab.replaceWith(row); row.appendChild(lab);
+    row.insertAdjacentHTML("beforeend", `<span class="arr" aria-hidden="true">›</span><div class="dm-subm"><div>${listHtml(tab)}</div></div>`);
+  }
+  bar.addEventListener("click", ev => {
     const b = ev.target.closest("[data-ins]"); if (!b) return;
-    const k = b.dataset.ins;
-    track("ins", k);
+    ev.preventDefault();
+    const k = b.dataset.ins, forced = b.dataset.tab || "";
+    track("ins", (forced ? forced.replace("dm-", "") + ":" : "") + k);
     if (d.activeElement) d.activeElement.blur();
-    let tab = (d.querySelector('input[name="dm"]:checked') || {}).id || "dm-brf";
+    let tab = forced || (d.querySelector('input[name="dm"]:checked') || {}).id || "dm-brf";
     const findIn = id => {
       const p = d.getElementById(id.replace("dm-", "dmp-")); if (!p) return null;
       if (id === "dm-sen") return d.getElementById("fg-" + k) ? "sen" : null;
@@ -631,10 +650,14 @@ function insMenu(d, fit) {
       return null;
     };
     let el = ["dm-brf", "dm-mac"].includes(tab) ? null : findIn(tab);   // rezumatul si stirile macro nu au randuri pe instrument
-    if (!el) for (const t of ["dm-opt", "dm-pre", "dm-teh"]) { el = findIn(t); if (el) { tab = t; break; } }
-    if (!el) return;
+    if (!el && !forced) for (const t of ["dm-opt", "dm-pre", "dm-teh"]) { el = findIn(t); if (el) { tab = t; break; } }
     const r = d.getElementById(tab);
     if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+    if (!el) {   // sectiunea aleasa nu are date pentru instrument: ramane deschisa sectiunea, de la inceput
+      setTimeout(() => { fit(); const y = $("view").getBoundingClientRect().top + window.scrollY + bar.getBoundingClientRect().top - 20;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 80);
+      return;
+    }
     if (el === "sen") {
       const fr = d.getElementById("fg-" + k);
       if (!fr.checked) { fr.checked = true; fr.dispatchEvent(new Event("change", { bubbles: true })); }   // explicatiile instrumentului
