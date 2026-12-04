@@ -164,6 +164,14 @@
   .pk-more{margin-top:10px}.pk-more[hidden]{display:none}
   .subcard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:-4px 4px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
   .subcard[hidden]{display:none}
+  .subcard .mv{display:flex;flex-direction:column;gap:7px;width:100%}
+  .subcard .mv .t i{font-style:normal;font-weight:700;font-size:11.5px;color:#1d4ed8;background:rgba(37,99,235,.09);border-radius:999px;padding:2px 8px;margin-left:4px;white-space:nowrap}
+  .subcard .mv .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .subcard .mv button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;cursor:pointer}
+  .subcard .mv button:hover:not(:disabled){border-color:var(--gold)}
+  .subcard .mv button.on{background:var(--gold);border-color:var(--gold);color:#13223A}
+  .subcard .mv button .n{display:inline-block;margin-left:3px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.08);font-size:12px}
+  .subcard .mv .thx,.subcard .mv .prev{font-size:12px;color:var(--muted)}
   .subcard .t{display:flex;flex-direction:column;gap:3px;min-width:0}
   .subcard .t b{font-size:14px;font-weight:800}
   .subcard .t span{font-size:12.5px;color:var(--muted)}
@@ -1206,6 +1214,52 @@ function bindVote(box) {
     paintVote(box, date, st || { mine: v });
   });
 }
+// --- Votul saptamanii (doar abonatii): cum vad SP500 in cele 5 sesiuni de dupa inchiderea votarii (joi-miercuri) ---
+const MV_OPTS = [["up", "↑", L("Up", "Crește", "Steigt")], ["flat", "↔", L("Flat", "Pe loc", "Seitwärts")], ["down", "↓", L("Down", "Scade", "Fällt")]];
+const mvDay = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) : "";
+async function mvCall(v) {
+  try {
+    const id = voterId();
+    const r = v ? await fetch(VOTE_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ k: "mkt", v, id, lang: LANG }) })
+                : await fetch(VOTE_URL + "?k=mkt&id=" + encodeURIComponent(id));
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+function mvHtml(st) {
+  st = st || {};
+  const c = st.counts, mine = st.mine || (st.round ? read("dm_mv_" + st.round) : null);
+  const tot = c ? (c.up || 0) + (c.flat || 0) + (c.down || 0) : 0;
+  const pct = k => tot ? Math.round((c[k] || 0) / tot * 100) + "%" : "";
+  const per = st.from ? ` (${mvDay(st.from)}–${mvDay(st.to)})` : "";
+  let h = `<div class="mv" data-round="${esc(st.round || "")}"><div class="t"><b>🗳 ${esc(L("Vote of the week", "Votul săptămânii", "Abstimmung der Woche"))}`
+    + ` <i>· ${esc(L("subscribers only", "doar abonații", "nur Abonnenten"))}</i></b>`
+    + `<span>${esc(L("How do you see SP500 over the next 5 sessions", "Cum vezi SP500 în următoarele 5 sesiuni", "Wie siehst du den SP500 in den nächsten 5 Sitzungen"))}${per}?</span></div>`
+    + `<div class="opts">` + MV_OPTS.map(([k, e, t]) => `<button type="button" data-mv="${k}" class="${mine === k ? "on" : ""}" aria-pressed="${mine === k}"${st.round ? "" : " disabled"}>`
+      + `<span aria-hidden="true">${e}</span> ${esc(t)}${mine && tot ? ` <b class="n">${pct(k)}</b>` : ""}</button>`).join("") + "</div>";
+  if (mine) h += `<span class="thx">${esc(L(`Thanks! ${tot} vote(s) so far · you can change it until Wednesday ${mvDay(st.close)}.`,
+      `Mulțumim! ${tot === 1 ? "1 vot" : tot + " voturi"} până acum · îl poți schimba până miercuri, ${mvDay(st.close)}.`,
+      `Danke! ${tot} Stimme(n) bisher · änderbar bis Mittwoch, ${mvDay(st.close)}.`))}</span>`;
+  const p = st.prev, pt = p && p.counts ? (p.counts.up || 0) + (p.counts.flat || 0) + (p.counts.down || 0) : 0;
+  if (pt && p.chg != null) {
+    const top = MV_OPTS.slice().sort((x, y) => (p.counts[y[0]] || 0) - (p.counts[x[0]] || 0))[0];
+    const real = p.chg > 0.5 ? "up" : p.chg < -0.5 ? "down" : "flat";
+    h += `<span class="prev">${esc(L("Last round", "Runda trecută", "Letzte Runde"))} (${mvDay(p.from)}–${mvDay(p.to)}): `
+      + `${Math.round((p.counts[top[0]] || 0) / pt * 100)}% ${top[1]} · SP500 ${p.chg > 0 ? "+" : ""}${p.chg.toFixed(1).replace(".", RO || DE ? "," : ".")}% `
+      + `${top[0] === real ? "✓" : "✗"}</span>`;
+  }
+  return h + "</div>";
+}
+function bindMv(sc) {
+  sc.querySelectorAll("[data-mv]").forEach(b => b.onclick = async () => {
+    const w = b.closest(".mv"), v = b.dataset.mv;
+    if (b.classList.contains("on")) return;
+    w.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.disabled = true; });
+    track("mvote", v);
+    const st = await mvCall(v);
+    if (st && st.round) store("dm_mv_" + st.round, v);
+    sc.innerHTML = mvHtml(st || { mine: v }); bindMv(sc); fitRight();
+  });
+}
 // --- semaforul de risc: cât se mișcă piețele mâine (mișcarea tipică, nu direcția) + primele știri, în coloana din dreapta ---
 const RISK_NAME = { SP500: "SP500", NASDAQ100: "Nasdaq 100", DAX: "DAX", WTI: L("Oil (WTI)", "Petrol (WTI)", "Öl (WTI)"), GOLD: L("Gold", "Aur", "Gold"),
   SILVER: L("Silver", "Argint", "Silber"), EURUSD: "EUR/USD", GBPUSD: "GBP/USD", USDJPY: "USD/JPY", NVIDIA: "Nvidia",
@@ -1305,9 +1359,10 @@ function renderPick(cardHtml, today, date) {
   if (sc) {
     sc.hidden = !today;
     const acc = `<a href="${RO ? "acuratete.html" : DE ? "genauigkeit.html" : "accuracy.html"}">${esc(L("How often are we right? →", "Cât de bine nimerim? →", "Wie oft liegen wir richtig? →"))}</a>`;
-    if (today && read("dm_sub")) {   // deja abonat (din acest browser): confirmare in loc de buton, ca locul sa nu ramana gol
-      sc.innerHTML = `<div class="t"><b>✓ ${esc(L("You're subscribed to the Pick of the Day", "Ești abonat la Pick of the Day", "Du hast den Pick of the Day abonniert"))}</b>`
-        + `<span>${esc(L("It arrives every weekday morning.", "Îl primești pe email în fiecare dimineață la 6:30.", "Er kommt jeden Werktagmorgen."))} ${acc}</span></div>`;
+    if (today && read("dm_sub")) {   // abonat (din acest browser): Votul saptamanii in locul butonului de abonare
+      sc.innerHTML = mvHtml(null);
+      mvCall().then(st => { if (st) { sc.innerHTML = mvHtml(st); bindMv(sc); fitRight(); } });
+      bindMv(sc);
     } else if (today) {
       sc.innerHTML = `<div class="t"><b>${esc(L("Get the Pick of the Day by email", "Primește Pick of the Day pe email", "Pick of the Day per E-Mail erhalten"))}</b>`
         + `<span>${esc(L("Every weekday morning, free.", "În fiecare dimineață la 6:30, gratuit.", "Jeden Werktagmorgen, kostenlos."))} ${acc}</span></div>`
