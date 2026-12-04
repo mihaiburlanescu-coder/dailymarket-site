@@ -696,6 +696,48 @@ function insGo(d, fit, bar, k, forced) {
       setTimeout(() => { el.style.backgroundColor = ""; }, 1400);
     }, 80);
 }
+// Tehnic: pretul live (la 15 minute, din live_quotes) langa numele fiecarui instrument, doar la raportul zilei.
+// Semnalele si nivelurile raman cele din raport (calculate la inchidere).
+let liveTimer = null;
+function liveTeh(d) {
+  if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+  const panel = d.getElementById("dmp-teh");
+  if (idx !== 0 || !panel || !panel.querySelector(".dt-asset")) return;
+  const st = d.createElement("style");
+  st.textContent = ".dt-live{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;margin-left:2px;white-space:nowrap}"
+    + ".dt-live b{font-weight:800;color:#111827}.dt-live .up{color:#15803d;font-weight:700}.dt-live .dn{color:#b91c1c;font-weight:700}"
+    + ".dt-live small{font-size:11px;color:#6b7280}.dt-live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a;align-self:center}"
+    + ".dt-live i.off{background:#9ca3af}.dt-livenote{font-size:12px;color:#6b7280;margin:0 0 8px}";
+  d.head.appendChild(st);
+  const note = d.createElement("div");
+  note.className = "dt-livenote";
+  note.textContent = L("● Prices update every 15 minutes · the signals below are from the close and do not change",
+    "● Prețurile se actualizează la 15 minute · semnalele de mai jos sunt de la închidere și nu se schimbă",
+    "● Preise alle 15 Minuten aktualisiert · die Signale unten stammen vom Schlusskurs und ändern sich nicht");
+  panel.querySelector(".dt-asset").before(note);
+  const num = v => v.toLocaleString(LOC, { minimumFractionDigits: v < 10 ? 4 : 2, maximumFractionDigits: v < 10 ? 4 : 2 });
+  const hm = t => t.toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" });
+  const paint = async () => {
+    const { data } = await sb.from("live_quotes").select("asset,price,chg,mkt_ts");
+    if (!data || !data.length) return;
+    const q = Object.fromEntries(data.map(r => [r.asset, r]));
+    panel.querySelectorAll(".dt-asset").forEach(a => {
+      const nm = a.querySelector(".dt-name"); if (!nm) return;
+      const r = q[insNorm(nm.textContent)]; if (!r) return;
+      let chip = a.querySelector(".dt-live");
+      if (!chip) { chip = d.createElement("span"); chip.className = "dt-live"; nm.after(chip); }
+      const t = r.mkt_ts ? new Date(r.mkt_ts) : null, live = t && Date.now() - t < 40 * 60 * 1000;
+      const when = !t ? "" : live ? hm(t)
+        : L("closed · ", "închis · ", "geschlossen · ") + t.toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }) + " " + hm(t);
+      const c = r.chg;
+      chip.innerHTML = `<i class="${live ? "" : "off"}"></i><b>${num(r.price)}</b>`
+        + (c == null ? "" : `<span class="${c >= 0 ? "up" : "dn"}">${c >= 0 ? "+" : "−"}${Math.abs(c).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>`)
+        + `<small>${esc(when)}</small>`;
+    });
+  };
+  paint();
+  liveTimer = setInterval(paint, 5 * 60 * 1000);
+}
 let ro_ = null;
 $("view").addEventListener("load", () => {
   try {
@@ -704,6 +746,7 @@ $("view").addEventListener("load", () => {
     fit(); if (ro_) ro_.disconnect();
     ro_ = new ResizeObserver(fit); ro_.observe(d.body || d.documentElement);
     insMenu(d, fit);
+    liveTeh(d);
     d.addEventListener("change", ev => {
       if (ev.target && ev.target.name === "dm") track("tab", ev.target.id.replace("dm-", ""));
       if (ev.target && ev.target.name === "fg" && ev.target.id !== "fg-all") track("tab", "sentiment:" + ev.target.id.replace("fg-", ""));
