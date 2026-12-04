@@ -582,6 +582,63 @@ const FONT_CSS = "<link href='https://fonts.googleapis.com/css2?family=Archivo:w
   + "@media (max-width:640px){body>div{padding:12px 8px 24px!important}}</style>";
 const framePara = t => `<p style='font-family:sans-serif;padding:20px'>${t}</p>`;
 // iframe-ul ia inaltimea raportului (fara scroll in scroll pe telefon); continutul nu ruleaza scripturi
+// „Piete ▾” langa „Analize”: alegi instrumentul si pagina sare la el in sectiunea deschisa (raportul nu ruleaza scripturi,
+// asa ca meniul il adauga si il comanda pagina principala)
+const insNorm = t => (t || "").toUpperCase().replace(/[\s/.\-]/g, "");
+function insMenu(d, fit) {
+  const bar = d.querySelector(".dm-bar");
+  if (!bar || bar.querySelector(".dm-ins")) return;
+  let keys = [...d.querySelectorAll('input[name="fg"]')].map(x => x.id.replace("fg-", "")).filter(k => k && k !== "all");
+  if (!keys.length) keys = [...d.querySelectorAll("#dmp-opt table.r3 td.r3a > div:first-child")].map(x => insNorm(x.textContent));
+  keys = [...new Set(keys)];
+  if (keys.length < 2) return;
+  const st = d.createElement("style");
+  st.textContent = ".dm-bar .dm-ins>span{background:#fff!important;color:#374151!important;border-color:#e5e7eb!important}.dm-bar .dm-ins>span:hover{border-color:#9ca3af!important}"
+    + ".dm-ins .dm-menu{left:auto;right:0}@media(min-width:520px){.dm-ins .dm-menu{left:0;right:auto}}"
+    + ".dm-ins .dm-menu>div{display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:300px;max-height:min(70vh,520px);overflow:auto}"
+    + ".dm-ins button{all:unset;display:block;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#374151;white-space:nowrap}"
+    + ".dm-ins button:hover,.dm-ins button:focus-visible{background:#f3f4f6;color:#111827}";
+  d.head.appendChild(st);
+  const w = d.createElement("div");
+  w.className = "dm-dd dm-ins"; w.tabIndex = 0;
+  w.innerHTML = `<span>${esc(L("Markets", "Piețe", "Märkte"))}<i aria-hidden="true">▾</i></span><div class="dm-menu"><div>`
+    + keys.map(k => `<button type="button" data-ins="${esc(k)}">${esc(RISK_NAME[k] || k)}</button>`).join("") + "</div></div>";
+  bar.appendChild(w);
+  w.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-ins]"); if (!b) return;
+    const k = b.dataset.ins;
+    track("ins", k);
+    if (d.activeElement) d.activeElement.blur();
+    let tab = (d.querySelector('input[name="dm"]:checked') || {}).id || "dm-brf";
+    const findIn = id => {
+      const p = d.getElementById(id.replace("dm-", "dmp-")); if (!p) return null;
+      if (id === "dm-sen") return d.getElementById("fg-" + k) ? "sen" : null;
+      for (const el of p.querySelectorAll("b,strong,div,td,span,a")) {
+        if (el.children.length > 2) continue;
+        const t = insNorm(el.textContent);
+        if (t.startsWith(insNorm(k)) && t.length <= insNorm(k).length + 30) return el;
+      }
+      return null;
+    };
+    let el = ["dm-brf", "dm-mac"].includes(tab) ? null : findIn(tab);   // rezumatul si stirile macro nu au randuri pe instrument
+    if (!el) for (const t of ["dm-opt", "dm-pre", "dm-teh"]) { el = findIn(t); if (el) { tab = t; break; } }
+    if (!el) return;
+    const r = d.getElementById(tab);
+    if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+    if (el === "sen") {
+      const fr = d.getElementById("fg-" + k);
+      if (!fr.checked) { fr.checked = true; fr.dispatchEvent(new Event("change", { bubbles: true })); }   // explicatiile instrumentului
+      return;
+    }
+    setTimeout(() => {
+      fit();
+      const y = $("view").getBoundingClientRect().top + window.scrollY + el.getBoundingClientRect().top - 90;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      el.style.transition = "background-color .6s"; el.style.backgroundColor = "#fef3c7";
+      setTimeout(() => { el.style.backgroundColor = ""; }, 1400);
+    }, 80);
+  });
+}
 let ro_ = null;
 $("view").addEventListener("load", () => {
   try {
@@ -589,6 +646,7 @@ $("view").addEventListener("load", () => {
     const fit = () => { $("view").style.height = d.documentElement.scrollHeight + "px"; };
     fit(); if (ro_) ro_.disconnect();
     ro_ = new ResizeObserver(fit); ro_.observe(d.body || d.documentElement);
+    insMenu(d, fit);
     d.addEventListener("change", ev => {
       if (ev.target && ev.target.name === "dm") track("tab", ev.target.id.replace("dm-", ""));
       if (ev.target && ev.target.name === "fg" && ev.target.id !== "fg-all") track("tab", "sentiment:" + ev.target.id.replace("fg-", ""));
@@ -614,7 +672,7 @@ const FULL_CSS = "<style>body>div:first-of-type{max-width:none!important;padding
   ".nd-tile{padding:8px 7px!important}.nd-tile .v{font-size:12px!important;letter-spacing:0!important}}" +
   "@media (max-width:380px){.nd-tile{padding:7px 5px!important}.nd-tile .v{font-size:11px!important}}" +
   // telefoane: tab-urile raportului pe un singur rand, derulabil lateral (in loc de 3 randuri)
-  "@media (max-width:640px){.dm-bar{flex-wrap:nowrap!important;scrollbar-width:none}.dm-bar::-webkit-scrollbar{display:none}.dm-bar>label,.dm-dd>span{flex:0 0 auto;white-space:nowrap}}</style>";
+  "@media (max-width:640px){.dm-bar{flex-wrap:wrap!important}.dm-bar>label,.dm-dd>span{flex:0 0 auto;white-space:nowrap}}</style>";
 // rapoartele mai vechi (bara cu 7 taburi) primesc la afisare acelasi meniu ca cele noi: Daily Brief + „Analize ▾”
 const DM_CSS_BASE = ".dm-tabs>input{position:absolute;opacity:0;pointer-events:none}"
   + ".dm-bar{position:sticky;top:0;z-index:5;background:#f3f4f6;padding:8px 0;display:flex;gap:6px;align-items:center}"
