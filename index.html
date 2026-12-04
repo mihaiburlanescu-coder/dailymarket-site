@@ -611,8 +611,9 @@ function insMenu(d, fit) {
     + "border-radius:6px;padding:5px 10px;margin:8px 2px 3px}"
     + ".ig:first-child{margin-top:2px}.il{display:grid;grid-template-columns:1fr 1fr;gap:1px}"
     + "@media(min-width:620px){.dm-ins .dm-menu>div,.dm-subm>div{min-width:420px}.il{grid-template-columns:1fr 1fr 1fr}}"
-    + ".dm-bar button[data-ins]{all:unset;display:block;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#374151;white-space:nowrap}"
-    + ".dm-bar button[data-ins]:hover,.dm-bar button[data-ins]:focus-visible{background:#f3f4f6;color:#111827}"
+    + ".dm-bar .dm-menu label.mi{display:block;border:0;background:transparent;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#374151;white-space:nowrap}"
+    + ".dm-bar .dm-menu label.mi:hover{background:#f3f4f6;color:#111827}"
+    + ".dmgo{position:absolute;opacity:0;pointer-events:none;width:0;height:0;margin:0}"
     // „Analize”: fiecare sectiune cu randuri pe instrument primeste un submeniu cu simbolurile (› la dreapta)
     + ".dm-sub{position:relative;display:flex;align-items:center;border-radius:8px;outline:none}"
     + ".dm-bar .dm-sub>label{flex:1 1 auto}.dm-sub>.arr{padding:9px 10px;color:#9ca3af;font-weight:800;cursor:pointer}"
@@ -626,7 +627,7 @@ function insMenu(d, fit) {
   const listHtml = tab => RISK_GRP.concat([["", L("Other", "Altele", "Weitere")]]).map(([g, gl]) => {
     const ks = keys.filter(k => (INS_GRP[k] || "") === g);
     return ks.length ? `<div class="ig">${esc(gl)}</div><div class="il">`
-      + ks.map(k => `<button type="button" data-ins="${esc(k)}"${tab ? ` data-tab="${tab}"` : ""}>${esc(RISK_NAME[k] || k)}</button>`).join("") + "</div>" : "";
+      + ks.map(k => `<label class="mi" for="dmgo-${tab || "cur"}-${esc(k)}">${esc(RISK_NAME[k] || k)}</label>`).join("") + "</div>" : "";
   }).join("");
   const w = d.createElement("div");
   w.className = "dm-dd dm-ins"; w.tabIndex = 0;
@@ -641,12 +642,27 @@ function insMenu(d, fit) {
     lab.replaceWith(row); row.appendChild(lab);
     row.insertAdjacentHTML("beforeend", `<span class="arr" aria-hidden="true">›</span><div class="dm-subm"><div>${listHtml(tab)}</div></div>`);
   }
-  bar.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-ins]"); if (!b) return;
-    ev.preventDefault();
-    const k = b.dataset.ins, forced = b.dataset.tab || "";
+  // Safari nu ruleaza ascultatorii de evenimente intr-un cadru fara scripturi, asa ca nu ascultam click-uri.
+  // Fiecare instrument e o eticheta pentru un buton radio ascuns (merge fara scripturi, ca tab-urile raportului);
+  // pagina principala verifica des care e bifat, face saltul si il debifeaza.
+  const ids = [...new Set([...bar.querySelectorAll("label.mi")].map(x => x.getAttribute("for")))];
+  const box = d.createElement("div");
+  box.innerHTML = ids.map(id => `<input type="radio" class="dmgo" name="dmgo" id="${esc(id)}" tabindex="-1" aria-hidden="true">`).join("");
+  bar.appendChild(box);
+  if (insTimer) clearInterval(insTimer);
+  insTimer = setInterval(() => {
+    let r = null;
+    try { r = d.querySelector("input.dmgo:checked"); } catch (e) { clearInterval(insTimer); return; }
+    if (!r) return;
+    r.checked = false;
+    const m = r.id.match(/^dmgo-(cur|dm-[a-z]+)-([A-Z0-9]+)$/);
+    if (m) insGo(d, fit, bar, m[2], m[1] === "cur" ? "" : m[1]);
+  }, 120);
+}
+let insTimer = null;
+function insGo(d, fit, bar, k, forced) {
     track("ins", (forced ? forced.replace("dm-", "") + ":" : "") + k);
-    if (d.activeElement) d.activeElement.blur();
+    if (d.activeElement && d.activeElement.blur) d.activeElement.blur();
     let tab = forced || (d.querySelector('input[name="dm"]:checked') || {}).id || "dm-brf";
     const findIn = id => {
       const p = d.getElementById(id.replace("dm-", "dmp-")); if (!p) return null;
@@ -679,7 +695,6 @@ function insMenu(d, fit) {
       el.style.transition = "background-color .6s"; el.style.backgroundColor = "#fef3c7";
       setTimeout(() => { el.style.backgroundColor = ""; }, 1400);
     }, 80);
-  });
 }
 let ro_ = null;
 $("view").addEventListener("load", () => {
