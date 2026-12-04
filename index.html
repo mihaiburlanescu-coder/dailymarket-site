@@ -584,6 +584,9 @@ const framePara = t => `<p style='font-family:sans-serif;padding:20px'>${t}</p>`
 // iframe-ul ia inaltimea raportului (fara scroll in scroll pe telefon); continutul nu ruleaza scripturi
 // „Piete ▾” langa „Analize”: alegi instrumentul si pagina sare la el in sectiunea deschisa (raportul nu ruleaza scripturi,
 // asa ca meniul il adauga si il comanda pagina principala)
+const INS_GRP = { SP500: "Indici", NASDAQ100: "Indici", DAX: "Indici", BET: "Indici", VIX: "Indici", WTI: "Mărfuri", GOLD: "Mărfuri", SILVER: "Mărfuri",
+  EURUSD: "Valute", GBPUSD: "Valute", USDJPY: "Valute", NVIDIA: "Acțiuni", GOOGLE: "Acțiuni", MICROSOFT: "Acțiuni", APPLE: "Acțiuni", BROADCOM: "Acțiuni",
+  MICRON: "Acțiuni", C3AI: "Acțiuni", INFINEON: "Acțiuni", BTCUSD: "Crypto", ETHUSD: "Crypto", SOLUSD: "Crypto" };
 const insNorm = t => (t || "").toUpperCase().replace(/[\s/.\-]/g, "");
 function insMenu(d, fit) {
   const bar = d.querySelector(".dm-bar");
@@ -595,14 +598,20 @@ function insMenu(d, fit) {
   const st = d.createElement("style");
   st.textContent = ".dm-bar .dm-ins>span{background:#fff!important;color:#374151!important;border-color:#e5e7eb!important}.dm-bar .dm-ins>span:hover{border-color:#9ca3af!important}"
     + ".dm-ins .dm-menu{left:auto;right:0}@media(min-width:520px){.dm-ins .dm-menu{left:0;right:auto}}"
-    + ".dm-ins .dm-menu>div{display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:300px;max-height:min(70vh,520px);overflow:auto}"
+    + ".dm-ins .dm-menu>div{min-width:320px;max-height:min(75vh,560px);overflow:auto;padding:6px 6px 8px}"
+    + ".dm-ins .ig{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;padding:10px 12px 4px}"
+    + ".dm-ins .ig:first-child{padding-top:4px}.dm-ins .il{display:grid;grid-template-columns:1fr 1fr;gap:1px}"
     + ".dm-ins button{all:unset;display:block;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#374151;white-space:nowrap}"
     + ".dm-ins button:hover,.dm-ins button:focus-visible{background:#f3f4f6;color:#111827}";
   d.head.appendChild(st);
   const w = d.createElement("div");
   w.className = "dm-dd dm-ins"; w.tabIndex = 0;
   w.innerHTML = `<span>${esc(L("Markets", "Piețe", "Märkte"))}<i aria-hidden="true">▾</i></span><div class="dm-menu"><div>`
-    + keys.map(k => `<button type="button" data-ins="${esc(k)}">${esc(RISK_NAME[k] || k)}</button>`).join("") + "</div></div>";
+    + RISK_GRP.concat([["", L("Other", "Altele", "Weitere")]]).map(([g, gl]) => {
+        const ks = keys.filter(k => (INS_GRP[k] || "") === g);
+        return ks.length ? `<div class="ig">${esc(gl)}</div><div class="il">`
+          + ks.map(k => `<button type="button" data-ins="${esc(k)}">${esc(RISK_NAME[k] || k)}</button>`).join("") + "</div>" : "";
+      }).join("") + "</div></div>";
   bar.appendChild(w);
   w.addEventListener("click", ev => {
     const b = ev.target.closest("[data-ins]"); if (!b) return;
