@@ -1211,12 +1211,14 @@ function renderPick(cardHtml, today, date) {
   compactPick(box);
   // abonarea: card separat in coloana din dreapta, aliniat cu „Ai fi luat pozitia asta?”
   if (sc) {
-    const show = !!(today && !read("dm_sub"));
-    sc.hidden = !show;
-    if (show) {
+    sc.hidden = !today;
+    const acc = `<a href="${RO ? "acuratete.html" : DE ? "genauigkeit.html" : "accuracy.html"}">${esc(L("How often are we right? →", "Cât de bine nimerim? →", "Wie oft liegen wir richtig? →"))}</a>`;
+    if (today && read("dm_sub")) {   // deja abonat (din acest browser): confirmare in loc de buton, ca locul sa nu ramana gol
+      sc.innerHTML = `<div class="t"><b>✓ ${esc(L("You're subscribed to the Pick of the Day", "Ești abonat la Pick of the Day", "Du hast den Pick of the Day abonniert"))}</b>`
+        + `<span>${esc(L("It arrives every weekday morning.", "Îl primești pe email în fiecare dimineață la 6:30.", "Er kommt jeden Werktagmorgen."))} ${acc}</span></div>`;
+    } else if (today) {
       sc.innerHTML = `<div class="t"><b>${esc(L("Get the Pick of the Day by email", "Primește Pick of the Day pe email", "Pick of the Day per E-Mail erhalten"))}</b>`
-        + `<span>${esc(L("Every weekday morning, free.", "În fiecare dimineață la 6:30, gratuit.", "Jeden Werktagmorgen, kostenlos."))} `
-        + `<a href="${RO ? "acuratete.html" : DE ? "genauigkeit.html" : "accuracy.html"}">${esc(L("How often are we right? →", "Cât de bine nimerim? →", "Wie oft liegen wir richtig? →"))}</a></span></div>`
+        + `<span>${esc(L("Every weekday morning, free.", "În fiecare dimineață la 6:30, gratuit.", "Jeden Werktagmorgen, kostenlos."))} ${acc}</span></div>`
         + `<button type="button">${esc(L("Subscribe", "Abonează-te", "Abonnieren"))}</button>`;
       sc.querySelector("button").onclick = () => { subSrc = "pick"; openSub(); track("subbar", "pick"); };
     }
