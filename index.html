@@ -157,6 +157,19 @@
   .ody .more{color:#bdf3ee;font-size:12px}
   .ody small{font-size:10px;line-height:1.4;color:#a7dcd8}
   .pickbox>div:first-child{margin:0!important;box-shadow:0 6px 18px rgba(180,83,9,.12)}
+  .pk-card,#riskBox,.pickvote,.subcard{box-sizing:border-box}
+  .pk-card{display:flex;flex-direction:column}.pk-card>.pk-mbtn{margin-top:auto}
+  .pk-mbtn{align-self:center;margin:12px auto 0;background:#fff;border:1px solid #e5d3ae;border-radius:999px;padding:7px 16px;font:inherit;font-size:13px;font-weight:700;color:#13223A;cursor:pointer}
+  .pk-mbtn:hover{border-color:#c9a86a}
+  .pk-more{margin-top:10px}.pk-more[hidden]{display:none}
+  .subcard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:-4px 4px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+  .subcard[hidden]{display:none}
+  .subcard .t{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .subcard .t b{font-size:14px;font-weight:800}
+  .subcard .t span{font-size:12.5px;color:var(--muted)}
+  .subcard .t a{color:#b45309;font-weight:700;text-decoration:none;white-space:nowrap}
+  .subcard button{background:var(--gold);color:#13223A;border:none;border-radius:999px;font-weight:800;padding:9px 18px;font-size:13.5px;cursor:pointer}
+  @media(max-width:899px){.subcard{margin:0 0 14px}}
   .pickvote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 4px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
   .pickvote .q{font-size:14px;font-weight:700;color:var(--ink)}
   .pickvote .opts{display:flex;gap:6px;flex-wrap:wrap}
@@ -425,6 +438,7 @@
       <div class="rlg"><span><i class="rdot" style="background:#16a34a"></i><span data-ro="normal" data-de="normal">normal</span></span><span><i class="rdot" style="background:#f59e0b"></i><span data-ro="peste normal · poziții mai mici" data-de="über normal · kleinere Positionen">above normal · smaller positions</span></span><span><i class="rdot" style="background:#dc2626"></i><span data-ro="stres · mai bine stai deoparte" data-de="Stress · besser abwarten">stress · better stay out</span></span></div>
       <div class="rnote" data-ro="Bara: mișcarea de azi față de normalul ultimului an (linia neagră = normal). Informativ, nu recomandare de investiții." data-de="Balken: heutige Bewegung im Vergleich zum Normalwert des letzten Jahres (schwarze Linie = normal). Nur zur Information, keine Anlageberatung.">Bar: today's move compared with the normal of the last year (black line = normal). For information only, not investment advice.</div>
     </section>
+        <section class="subcard" id="subCard" hidden aria-label="Pick of the Day email"></section>
     </div>
     </div>
     <div class="top">
@@ -1145,12 +1159,17 @@ function renderRisk(summary, news, today) {
   box.hidden = false;
   fitRight();
 }
-function fitRight() {   // semaforul se intinde pana la baza cardului pickului; randurile se distribuie uniform
-  const pick = $("pickBox"), rb = $("riskBox");
-  if (!pick || rb.hidden) return;
-  rb.style.minHeight = "";
-  if (window.innerWidth < 900 || !rb.classList.contains("rexp")) return;
-  rb.style.minHeight = Math.round(pick.getBoundingClientRect().height) + "px";
+function fitRight() {   // desktop: pick | semafor la aceeasi inaltime, apoi vot | abonare la aceeasi inaltime
+  const pick = $("pickBox"), rb = $("riskBox"), sc = $("subCard");
+  if (!pick || !rb || rb.hidden) return;
+  const card = pick.querySelector(".pk-card"), vote = pick.querySelector(".pickvote");
+  for (const e of [rb, card, vote, sc]) if (e) e.style.minHeight = "";
+  if (window.innerWidth < 900 || pick.hidden) return;
+  if (rb.classList.contains("rexp")) { rb.style.minHeight = Math.round(pick.getBoundingClientRect().height) + "px"; return; }
+  if (!card || card.classList.contains("pk-open")) return;
+  const h = Math.max(card.offsetHeight, rb.offsetHeight);
+  card.style.minHeight = rb.style.minHeight = h + "px";
+  if (vote && sc && !sc.hidden) { const v = Math.max(vote.offsetHeight, sc.offsetHeight); vote.style.minHeight = sc.style.minHeight = v + "px"; }
 }
 try { new ResizeObserver(() => fitRight()).observe($("pickBox")); } catch (e) {}
 window.addEventListener("resize", () => fitRight());
@@ -1183,18 +1202,64 @@ function nagaPick(box, date) {
 function nagaOff() { const bar = $("nagaBar"); if (bar) bar.classList.remove("on"); document.body.classList.remove("nagabar"); }
 function renderPick(cardHtml, today, date) {
   $("odyBox").hidden = true;   // Odyssey doar pe pagina de produse (renderOdy ramane pentru mai tarziu)
-  const box = $("pickBox");
+  const box = $("pickBox"), sc = $("subCard");
   nagaOff();
-  if (!cardHtml) { box.hidden = true; box.innerHTML = ""; return; }
-  box.innerHTML = cardHtml + (today && date ? voteHtml(date) : "") + (today && !read("dm_sub") ? `<div class="pickcta"><span>${L("Get the Pick of the Day by email, every morning – free.",
-    "Primește Pick of the Day pe email, în fiecare dimineață – gratuit.")}</span><button type="button" id="pickSub">${L("Subscribe", "Abonează-te")}</button>`
-    + `<a class="acc" href="${RO ? "acuratete.html" : DE ? "genauigkeit.html" : "accuracy.html"}">${L("How often are we right? →", "Cât de bine nimerim? →")}</a></div>` : "")
-    ;
+  if (!cardHtml) { box.hidden = true; box.innerHTML = ""; if (sc) sc.hidden = true; return; }
+  box.innerHTML = cardHtml + (today && date ? voteHtml(date) : "");
   box.hidden = false;
-  const b = $("pickSub"); if (b) b.onclick = () => { subSrc = "pick"; openSub(); track("subbar", "pick"); };
   if (today) nagaPick(box, date);
+  compactPick(box);
+  // abonarea: card separat in coloana din dreapta, aliniat cu „Ai fi luat pozitia asta?”
+  if (sc) {
+    const show = !!(today && !read("dm_sub"));
+    sc.hidden = !show;
+    if (show) {
+      sc.innerHTML = `<div class="t"><b>${esc(L("Get the Pick of the Day by email", "Primește Pick of the Day pe email", "Pick of the Day per E-Mail erhalten"))}</b>`
+        + `<span>${esc(L("Every weekday morning, free.", "În fiecare dimineață la 6:30, gratuit.", "Jeden Werktagmorgen, kostenlos."))} `
+        + `<a href="${RO ? "acuratete.html" : DE ? "genauigkeit.html" : "accuracy.html"}">${esc(L("How often are we right? →", "Cât de bine nimerim? →", "Wie oft liegen wir richtig? →"))}</a></span></div>`
+        + `<button type="button">${esc(L("Subscribe", "Abonează-te", "Abonnieren"))}</button>`;
+      sc.querySelector("button").onclick = () => { subSrc = "pick"; openSub(); track("subbar", "pick"); };
+    }
+  }
   bindVote(box);
   if (today && date) voteCall(date).then(st => { if (st) paintVote(box, date, st); });
+  fitRight();
+}
+// cardul pick-ului cat semaforul: raman numele, cifrele, „De ce” si NAGA; graficul, pagina pick-ului, ultimele pick-uri,
+// explicatiile si nota „bursa a fost inchisa” trec sub „Vezi mai multe”
+function compactPick(box) {
+  const card = box.firstElementChild;
+  if (!card || card.classList.contains("pk-card")) return;
+  const body = card.children[1], note = card.children[2];
+  if (!body) return;
+  const kids = [...body.children];
+  const chart = body.querySelector(":scope > .pk-chart") || kids.find(e => e.querySelector("svg"));
+  let move = [];
+  if (chart) move = kids.slice(kids.indexOf(chart));
+  else if (kids.length > 1 && kids[kids.length - 1].querySelector("a")) move = [kids[kids.length - 1]];   // fara pick azi: doar ultimele pick-uri
+  const rep = kids.find(e => e.textContent.trim().startsWith("🗓"));
+  move = move.filter(e => e !== rep && !e.querySelector(".nagaA"));
+  if (note && note.tagName === "DIV") move.push(note);
+  if (rep) move.push(rep);
+  card.classList.add("pk-card");
+  if (!move.length) return;
+  const more = document.createElement("div");
+  more.className = "pk-more"; more.hidden = true;
+  move.forEach(e => more.appendChild(e));
+  if (rep) rep.style.marginTop = "10px";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "pk-mbtn"; btn.setAttribute("aria-expanded", "false");
+  const lab = open => esc(open ? L("Show less", "Arată mai puține", "Weniger anzeigen") : L("See more", "Vezi mai multe", "Mehr anzeigen"))
+    + ` <span aria-hidden="true">${open ? "▴" : "▾"}</span>`;
+  btn.innerHTML = lab(false);
+  btn.onclick = () => {
+    const open = more.hidden;
+    more.hidden = !open; card.classList.toggle("pk-open", open);
+    btn.setAttribute("aria-expanded", String(open)); btn.innerHTML = lab(open);
+    if (open) track("pick", "more");
+    fitRight();
+  };
+  card.append(btn, more);
 }
 $("prev").onclick = () => show(idx + 1);   // mai veche
 $("next").onclick = () => show(idx - 1);   // mai noua
