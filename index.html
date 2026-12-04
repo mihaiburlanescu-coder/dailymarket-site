@@ -598,9 +598,10 @@ function insMenu(d, fit) {
   const st = d.createElement("style");
   st.textContent = ".dm-bar .dm-ins>span{background:#fff!important;color:#374151!important;border-color:#e5e7eb!important}.dm-bar .dm-ins>span:hover{border-color:#9ca3af!important}"
     + ".dm-ins .dm-menu{left:auto;right:0}@media(min-width:520px){.dm-ins .dm-menu{left:0;right:auto}}"
-    + ".dm-ins .dm-menu>div{min-width:320px;max-height:min(75vh,560px);overflow:auto;padding:6px 6px 8px}"
+    + ".dm-ins .dm-menu>div{min-width:300px;padding:6px 6px 8px}"
     + ".dm-ins .ig{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;padding:10px 12px 4px}"
     + ".dm-ins .ig:first-child{padding-top:4px}.dm-ins .il{display:grid;grid-template-columns:1fr 1fr;gap:1px}"
+    + "@media(min-width:620px){.dm-ins .dm-menu>div{min-width:420px}.dm-ins .il{grid-template-columns:1fr 1fr 1fr}}"
     + ".dm-ins button{all:unset;display:block;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#374151;white-space:nowrap}"
     + ".dm-ins button:hover,.dm-ins button:focus-visible{background:#f3f4f6;color:#111827}";
   d.head.appendChild(st);
