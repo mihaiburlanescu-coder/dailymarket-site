@@ -760,11 +760,14 @@ function liveTeh(d) {
     });
     for (const [k, cell] of cxCells()) {
       const r = q[k]; if (!r) continue;
-      if (cell.dataset.orig === undefined) { cell.dataset.orig = cell.innerHTML; cell.dataset.base = String(parseNum(cell.textContent) || ""); }
+      if (cell.dataset.orig === undefined) {
+        cell.dataset.orig = cell.innerHTML; cell.dataset.base = String(parseNum(cell.textContent) || "");
+        cell.dataset.baseTxt = ((cell.textContent || "").trim().match(/^[\d.,]+/) || [""])[0];
+      }
       const base = parseFloat(cell.dataset.base), w = whenOf(r);
       cell.classList.add("cx-live");
       cell.innerHTML = `<i class="${w.live ? "" : "off"}"></i><b>${num(r.price)}</b> ` + (base ? pctS((r.price / base - 1) * 100) : "")
-        + `<small>${esc(L("live", "live", "live"))} ${esc(w.when)} · ${esc(L("report", "raport", "Bericht"))} ${base ? num(base) : ""}</small>`;
+        + `<small>${esc(L("live", "live", "live"))} ${esc(w.when)} · ${esc(L("report", "raport", "Bericht"))} ${esc(cell.dataset.baseTxt || "")}</small>`;
       cell.title = L("Live price; the % is the move since the price in the report", "Preț live; procentul e mișcarea de la prețul din raport", "Live-Preis; % = Bewegung seit dem Preis im Bericht");
     }
   };
