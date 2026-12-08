@@ -33,6 +33,10 @@ MON_RO = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie",
           "noiembrie", "decembrie"]
 DAY_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 DAY_RO = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
+MON_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+DAY_DE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+LANGS = ("ro", "en", "de")
+HTML_COL = {"ro": "html", "en": "html_en", "de": "html_de"}
 ASSET_SLUG = {"SP500": ("sp500", "sp500"), "NASDAQ100": ("nasdaq100", "nasdaq100"), "DAX": ("dax", "dax"), "VIX": ("vix", "vix"), "WTI": ("oil-wti", "petrol-wti"),
               "GOLD": ("gold", "aur"), "SILVER": ("silver", "argint"), "EURUSD": ("eurusd", "eurusd"),
               "GBPUSD": ("gbpusd", "gbpusd"), "USDJPY": ("usdjpy", "usdjpy"), "NVIDIA": ("nvidia", "nvidia"),
@@ -51,11 +55,15 @@ def long_date(d: str, lang: str) -> str:
     x = date.fromisoformat(d)
     if lang == "en":
         return f"{DAY_EN[x.weekday()]}, {MON_EN[x.month - 1]} {x.day}, {x.year}"
+    if lang == "de":
+        return f"{DAY_DE[x.weekday()]}, {x.day}. {MON_DE[x.month - 1]} {x.year}"
     return f"{DAY_RO[x.weekday()]}, {x.day} {MON_RO[x.month - 1]} {x.year}"
 
 
 def short_date(d: str, lang: str) -> str:
     x = date.fromisoformat(d)
+    if lang == "de":
+        return f"{x.day}. {MON_DE[x.month - 1]} {x.year}"
     return f"{MON_EN[x.month - 1][:3]} {x.day}, {x.year}" if lang == "en" else f"{x.day} {MON_RO[x.month - 1]} {x.year}"
 
 
@@ -118,11 +126,11 @@ UI = {
            "privacy": ("Confidențialitate", "/confidentialitate.html"), "disc": "Informativ, nu este consultanță de investiții",
            "cta": "Deschide raportul interactiv", "archive_url": "/ro/", "prev": "Raportul anterior", "next": "Raportul următor",
            "charts": "Graficele orare interactive sunt în raportul de pe dailymarketlab.com."},
-    "de": {"today": "Bericht des Tages", "archive": "Alle Picks", "about": "Über uns", "about_url": "/ueber-uns.html",
+    "de": {"today": "Bericht des Tages", "archive": "Archiv", "about": "Über uns", "about_url": "/ueber-uns.html",
            "home": "/?lang=de", "other": "English", "terms": ("AGB", "/agb.html"),
            "privacy": ("Datenschutz", "/datenschutz.html"), "disc": "Nur zur Information, keine Anlageberatung",
-           "cta": "Zum interaktiven Bericht", "archive_url": "/de/pick/", "prev": "Vorheriger Bericht", "next": "Nächster Bericht",
-           "charts": ""},
+           "cta": "Zum interaktiven Bericht", "archive_url": "/de/", "prev": "Vorheriger Bericht", "next": "Nächster Bericht",
+           "charts": "Die interaktiven Stundencharts finden Sie im Live-Bericht auf dailymarketlab.com."},
 }
 
 
@@ -174,6 +182,8 @@ def org_ld():
 # ------------------------------------------------------------------------------------------------
 
 def report_path(d: str, lang: str) -> str:
+    if lang == "de":
+        return f"/de/marktbericht-{d}.html"
     return f"/en/market-report-{d}.html" if lang == "en" else f"/ro/raport-piete-{d}.html"
 
 
@@ -190,23 +200,22 @@ def report_desc(full_html: str, lang: str, d: str) -> str:
     m = re.search(r'<div class="db-lead">(.*?)</div>', full_html, flags=re.S)
     lead = text_of(m.group(1)) if m else ""
     if not lead:
-        lead = ("Daily market report: indices, commodities, currencies and stocks." if lang == "en" else
-                "Raport zilnic: indici, mărfuri, valute și acțiuni.")
+        lead = {"en": "Daily market report: indices, commodities, currencies and stocks.",
+                "de": "Täglicher Marktbericht: Indizes, Rohstoffe, Devisen und Aktien."}.get(lang, "Raport zilnic: indici, mărfuri, valute și acțiuni.")
     return clip(lead)
 
 
 def build_report(row: dict, lang: str, prev_d: str | None, next_d: str | None, has: dict) -> None:
     d = row["session_date"]
-    src = upgrade_tabs(row["html_en"] if lang == "en" else row["html"], lang)
+    src = upgrade_tabs(row[HTML_COL[lang]], lang)
     u = UI[lang]
-    title = (f"Market report for {long_date(d, 'en')}: SP500, DAX, gold, oil, EUR/USD, Nvidia | Daily Market" if lang == "en"
-             else f"Raportul piețelor, {long_date(d, 'ro')}: SP500, DAX, aur, petrol, EUR/USD | Daily Market")
-    h1 = (f"Markets on {long_date(d, 'en')}" if lang == "en" else f"Piețele zilei: {long_date(d, 'ro')}")
+    title = {"en": f"Market report for {long_date(d, 'en')}: SP500, DAX, gold, oil, EUR/USD, Nvidia | Daily Market",
+             "de": f"Marktbericht vom {long_date(d, 'de')}: DAX, SP500, Gold, Öl, EUR/USD, Nvidia | Daily Market"}.get(
+        lang, f"Raportul piețelor, {long_date(d, 'ro')}: SP500, DAX, aur, petrol, EUR/USD | Daily Market")
+    h1 = {"en": f"Markets on {long_date(d, 'en')}", "de": f"Die Märkte am {long_date(d, 'de')}"}.get(lang, f"Piețele zilei: {long_date(d, 'ro')}")
     desc = report_desc(src, lang, d)
-    other_lang = "ro" if lang == "en" else "en"
-    alt = {lang: report_path(d, lang)}
-    if has.get((d, other_lang)):
-        alt[other_lang] = report_path(d, other_lang)
+    other_lang = "ro" if lang != "ro" else "en"
+    alt = {l: report_path(d, l) for l in LANGS if l == lang or has.get((d, l))}
     nav = ""
     if prev_d or next_d:
         nav = ('<div class="pager">'
@@ -223,7 +232,7 @@ def build_report(row: dict, lang: str, prev_d: str | None, next_d: str | None, h
     out = ROOT / report_path(d, lang).lstrip("/")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(lang, report_path(d, lang), title, desc, body, alt,
-                        alt.get(other_lang) or ("/ro/" if lang == "en" else "/en/"), ld), encoding="utf-8")
+                        alt.get(other_lang) or ("/ro/" if lang != "ro" else "/en/"), ld), encoding="utf-8")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -283,13 +292,17 @@ def build_weekly(row: dict, lang: str, has_other: set) -> list[dict]:
 def build_archive(lang: str, reports: list[str], weeklies: list[dict]) -> None:
     u = UI[lang]
     path = u["archive_url"]
-    title = ("Daily market reports archive: SP500, DAX, gold, oil, forex, stocks | Daily Market" if lang == "en"
-             else "Arhiva rapoartelor zilnice: SP500, DAX, aur, petrol, valute, acțiuni | Daily Market")
+    title = {"en": "Daily market reports archive: SP500, DAX, gold, oil, forex, stocks | Daily Market",
+             "de": "Archiv der täglichen Marktberichte: DAX, SP500, Gold, Öl, Devisen, Aktien | Daily Market"}.get(
+        lang, "Arhiva rapoartelor zilnice: SP500, DAX, aur, petrol, valute, acțiuni | Daily Market")
     desc = ("Quantitative methods, tested on almost 20 years of market history. Every Daily Market report: options positioning, technical analysis, Fear & Greed sentiment, next-session "
             "forecast ranges and weekly outlooks for indices, commodities, currencies and stocks." if lang == "en" else
             "Metode cantitative, testate pe aproape 20 de ani de istoric. Toate rapoartele Daily Market: poziționarea din opțiuni, analiza tehnică, sentimentul Frică & Lăcomie, "
             "intervale pentru sesiunea următoare și perspective săptămânale.")
-    h1 = "Market report archive" if lang == "en" else "Arhiva rapoartelor"
+    if lang == "de":
+        desc = ("Quantitative Methoden, getestet an fast 20 Jahren Marktgeschichte. Alle Daily-Market-Berichte: Positionierung am Optionsmarkt, "
+                "technische Analyse, Fear-&-Greed-Stimmung und Spannen für die nächste Sitzung – für Indizes, Rohstoffe, Devisen und Aktien.")
+    h1 = {"en": "Market report archive", "de": "Archiv der Marktberichte"}.get(lang, "Arhiva rapoartelor")
     wk = ""
     if weeklies:
         latest = max(w["week"] for w in weeklies)
@@ -304,12 +317,12 @@ def build_archive(lang: str, reports: list[str], weeklies: list[dict]) -> None:
               f'<ul class="arch">{lst}{more}</ul>')
     rep = "".join(f'<li><a href="{report_path(d, lang)}">{html.escape(long_date(d, lang))}</a></li>' for d in reports)
     body = (f'<h1>{h1}</h1><p class="lede">{html.escape(desc)}</p>{wk}'
-            f'<h2 class="sec">{"Daily reports" if lang == "en" else "Rapoarte zilnice"}</h2><ul class="arch">{rep}</ul>')
+            f'<h2 class="sec">{ {"en": "Daily reports", "de": "Tägliche Berichte"}.get(lang, "Rapoarte zilnice") }</h2><ul class="arch">{rep}</ul>')
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "description": desc, "inLanguage": lang,
           "publisher": org_ld(), "url": f"{SITE}{path}"}
     (ROOT / path.strip("/")).mkdir(parents=True, exist_ok=True)
     (ROOT / path.strip("/") / "index.html").write_text(
-        page(lang, path, title, desc, body, {"en": "/en/", "ro": "/ro/"}, "/ro/" if lang == "en" else "/en/", ld), encoding="utf-8")
+        page(lang, path, title, desc, body, {"en": "/en/", "ro": "/ro/", "de": "/de/"}, "/ro/" if lang != "ro" else "/en/", ld), encoding="utf-8")
 
 
 def build_sitemap(urls: list[tuple[str, str, str, str]]) -> None:
@@ -330,7 +343,7 @@ def update_home_links(latest_en: str | None, latest_ro: str | None, weeklies_en:
         return
     parts = ['<a href="/en/">Report archive</a>', '<a href="/ro/" hreflang="ro">Arhiva rapoartelor</a>',
              '<a href="/en/pick/">Every Pick of the Day</a>', '<a href="/ro/pick/" hreflang="ro">Toate pick-urile</a>',
-             '<a href="/de/pick/" hreflang="de">Alle Picks</a>']
+             '<a href="/de/pick/" hreflang="de">Alle Picks</a>', '<a href="/de/" hreflang="de">Archiv der Marktberichte</a>']
     if latest_en:
         parts.append(f'<a href="{report_path(latest_en, "en")}">Market report {short_date(latest_en, "en")}</a>')
     if latest_ro:
@@ -350,27 +363,30 @@ def main() -> None:
         print("Niciun raport.")
         return
     # ce exista deja pe disc
-    have = {(d, l) for d in dates for l in ("en", "ro") if (ROOT / report_path(d, l).lstrip("/")).exists()}
-    need = [d for d in dates if (d, "ro") not in have or (d, "en") not in have] + dates[:REBUILD_LAST]
+    have = {(d, l) for d in dates for l in LANGS if (ROOT / report_path(d, l).lstrip("/")).exists()}
+    de_db = {r["session_date"] for r in sb("reports?select=session_date&html_de=not.is.null&limit=2000")}
+    need = [d for d in dates if (d, "ro") not in have or (d, "en") not in have or (d in de_db and (d, "de") not in have)] + dates[:REBUILD_LAST]
     need = sorted(set(need), reverse=True)
     rows = {}
     for i in range(0, len(need), 5):  # rapoartele sunt mari: cate 5 pe cerere
         batch = need[i:i + 5]
-        for r in sb("reports?select=session_date,html,html_en&session_date=in.(" + ",".join(batch) + ")"):
+        for r in sb("reports?select=session_date,html,html_en,html_de&session_date=in.(" + ",".join(batch) + ")"):
             rows[r["session_date"]] = r
     # disponibilitatea limbilor (pentru hreflang): RO exista mereu; EN daca avem html_en sau pagina deja generata
     en_ok = {d for d in dates if (d, "en") in have}
     en_ok |= {d for d, r in rows.items() if r.get("html_en")}
+    de_ok = {d for d in dates if (d, "de") in have} | de_db
     has = {(d, "ro"): True for d in dates}
     has.update({(d, "en"): True for d in en_ok})
-    ro_dates, en_dates = dates, [d for d in dates if d in en_ok]
+    has.update({(d, "de"): True for d in de_ok})
+    ro_dates, en_dates, de_dates = dates, [d for d in dates if d in en_ok], [d for d in dates if d in de_ok]
     for d, r in rows.items():
-        for lang, lst in (("ro", ro_dates), ("en", en_dates)):
-            if lang == "en" and not r.get("html_en"):
+        for lang, lst in (("ro", ro_dates), ("en", en_dates), ("de", de_dates)):
+            if lang != "ro" and not r.get(HTML_COL[lang]):
                 continue
             i = lst.index(d)
             build_report(r, lang, lst[i + 1] if i + 1 < len(lst) else None, lst[i - 1] if i > 0 else None, has)
-        print("raport", d, "en" if r.get("html_en") else "", "ro")
+        print("raport", d, "en" if r.get("html_en") else "", "de" if r.get("html_de") else "", "ro")
 
     # Weekly View (putine randuri: le refacem pe toate)
     weeks = sb("weekly_views?select=week_start,html,html_en&order=week_start.desc&limit=60")
@@ -385,15 +401,20 @@ def main() -> None:
 
     build_archive("en", en_dates, w_en)
     build_archive("ro", ro_dates, w_ro)
+    if de_dates:
+        build_archive("de", de_dates, [])
     update_home_links(en_dates[0] if en_dates else None, ro_dates[0] if ro_dates else None, w_en)
 
     today = date.today().isoformat()
     urls = [("/", today, "daily", "1.0"), ("/en/", today, "daily", "0.9"), ("/ro/", today, "daily", "0.8"),
             ("/?lang=ro", today, "daily", "0.8"), ("/about.html", "", "monthly", "0.6"), ("/despre.html", "", "monthly", "0.5"), ("/products.html", "", "monthly", "0.6"), ("/produse.html", "", "monthly", "0.5"), ("/accuracy.html", "", "daily", "0.6"), ("/acuratete.html", "", "daily", "0.5"),
             ("/terms.html", "", "yearly", "0.2"), ("/privacy.html", "", "yearly", "0.2"), ("/?lang=de", today, "daily", "0.7"), ("/ueber-uns.html", "", "monthly", "0.5"), ("/produkte.html", "", "monthly", "0.5"), ("/genauigkeit.html", "", "daily", "0.5"), ("/agb.html", "", "yearly", "0.2"), ("/datenschutz.html", "", "yearly", "0.2"), ("/impressum.html", "", "yearly", "0.2"),
-            ("/termeni.html", "", "yearly", "0.2"), ("/confidentialitate.html", "", "yearly", "0.2")]
+            ("/termeni.html", "", "yearly", "0.2"), ("/confidentialitate.html", "", "yearly", "0.2"),
+            ("/newsletter-en.html", "", "monthly", "0.6"), ("/newsletter-de.html", "", "monthly", "0.6"), ("/newsletter.html", "", "monthly", "0.5")]
     urls += [(report_path(d, "en"), d, "never", "0.7") for d in en_dates]
     urls += [(report_path(d, "ro"), d, "never", "0.6") for d in ro_dates]
+    urls += [("/de/", today, "daily", "0.7")] if de_dates else []
+    urls += [(report_path(d, "de"), d, "never", "0.6") for d in de_dates]
     urls += [(w["path"], w["week"], "never", "0.7") for w in w_en]
     urls += [(w["path"], w["week"], "never", "0.6") for w in w_ro]
     try:
@@ -402,7 +423,7 @@ def main() -> None:
     except Exception as ex:  # paginile pick-urilor nu blocheaza restul
         print("Pick of the Day: paginile nu au putut fi generate:", ex)
     build_sitemap(urls)
-    print(f"Gata: {len(en_dates)} rapoarte EN, {len(ro_dates)} RO, {len(w_en)} + {len(w_ro)} pagini Weekly View, "
+    print(f"Gata: {len(en_dates)} rapoarte EN, {len(ro_dates)} RO, {len(de_dates)} DE, {len(w_en)} + {len(w_ro)} pagini Weekly View, "
           f"{len(urls)} adrese in sitemap")
 
 
