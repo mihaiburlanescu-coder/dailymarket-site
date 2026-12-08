@@ -1437,7 +1437,10 @@ function nagaPick(box, date) {
   const vb = box.querySelector(".pk-verb") || (nm && nm.nextElementSibling);
   const bar = $("nagaBar");
   if (!bar || !nm || !vb) return;
-  if (read("dm_nagabar") === date) { bar.classList.remove("on"); document.body.classList.remove("nagabar"); return; }
+  // abonatii (din acest browser) nu vad bara; × o ascunde 7 zile (inainte doar pentru ziua curenta)
+  const closed = read("dm_nagabar");
+  const hideDays = closed ? (Date.parse(date) - Date.parse(closed)) / 864e5 : Infinity;
+  if (read("dm_sub") || hideDays < 7) { bar.classList.remove("on"); document.body.classList.remove("nagabar"); return; }
   bar.innerHTML = `<div class="t"><b>${esc(L("Today's pick", "Pick-ul de azi", "Pick des Tages"))}: ${esc(nm.textContent)} · ${esc(vb.textContent)}</b>`
     + `<small>${esc(L("Affiliate link · CFDs = high risk", "Link de afiliere · CFD = risc ridicat", "Affiliate-Link · CFDs = hohes Risiko"))}</small></div>`
     + `<a href="${NAGA_URL}" target="_blank" rel="sponsored noopener">${esc(L("Trade →", "Tranzacționează →", "Handeln →"))}</a>`
