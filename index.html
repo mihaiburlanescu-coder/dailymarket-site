@@ -621,6 +621,13 @@ function insMenu(d, fit) {
     + ".dm-subm{display:none;position:absolute;left:100%;top:-6px;padding-left:6px;z-index:7}"
     + ".dm-subm>div{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 28px rgba(17,24,39,.14)}"
     + ".dm-sub:hover>.dm-subm,.dm-sub:focus-within>.dm-subm{display:block}"
+    // telefon: meniurile pe toata latimea barei (ancorate de bara, nu de buton), ca sa nu iasa din ecran
+    + "@media(max-width:619px){.dm-bar .dm-dd{position:static}.dm-bar{position:sticky}"
+    + ".dm-bar .dm-dd>.dm-menu{left:0!important;right:0!important;min-width:0!important;width:auto!important;padding-top:6px}"
+    + ".dm-bar .dm-menu>div{min-width:0!important}.dm-bar .dm-menu label{padding:11px 12px}"
+    + ".dm-bar .dm-menu label.mi{padding:10px 12px;font-size:14.5px}.dm-sub>.arr{padding:11px 14px;font-size:18px}}"
+    // ecran tactil: meniul se deschide/inchide doar la atingere (nu ramane deschis din cauza „hover”-ului lipicios din iOS)
+    + "@media(hover:none){.dm-bar .dm-dd:not(:focus-within)>.dm-menu{display:none!important}.dm-sub:not(:focus-within)>.dm-subm{display:none!important}}"
     + "@media(max-width:619px){.dm-sub{flex-wrap:wrap}.dm-subm{position:static;padding:0 0 6px;flex-basis:100%}"
     + ".dm-subm>div{box-shadow:none;min-width:0!important;background:#f9fafb}.dm-sub:hover>.dm-subm{display:none}.dm-sub:focus-within>.dm-subm{display:block}}";
   d.head.appendChild(st);
