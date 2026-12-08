@@ -58,6 +58,30 @@ header.dmh{background:#13223A;color:#fff}
 """
 
 
+BACK = {"ro": "Înapoi", "en": "Back", "de": "Zurück"}
+
+
+def back_bar(lang: str) -> str:
+    """Sageata „← Inapoi” sub meniu: te intoarce la pagina din care ai venit (de pe site); altfel la prima pagina."""
+    home = f"/?lang={lang}"
+    return ('<style>.dmback{max-width:1080px;margin:0 auto;padding:10px 16px 0}'
+            '.dmback a{display:inline-flex;align-items:center;gap:6px;color:#13223A;font-weight:700;font-size:14px;'
+            'text-decoration:none;padding:6px 12px 6px 9px;border:1px solid #e5e7eb;border-radius:999px;background:#fff}'
+            '.dmback a:hover{border-color:#9ca3af}.dmback svg{flex:none}</style>'
+            f'<div class="dmback"><a href="{home}" onclick="try{{if(document.referrer&&new URL(document.referrer).host===location.host'
+            f'&&history.length>1){{history.back();return false}}}}catch(e){{}}">'
+            '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{BACK.get(lang, BACK["ro"])}</a></div>')
+
+
+def add_back(html: str, lang: str) -> tuple[str, bool]:
+    """Pune sageata dupa meniul comun (o singura data)."""
+    if 'class="dmback"' in html or '<header class="dmh">' not in html:
+        return html, False
+    i = html.index("</header>", html.index('<header class="dmh">')) + len("</header>")
+    return html[:i] + back_bar(lang) + html[i:], True
+
+
 def header(lang: str, alt: dict[str, str] | None = None, active: str = "") -> str:
     """alt = {lang: url} pentru comutatorul de limba (lipsa = prima pagina in limba respectiva)."""
     t = T[lang]
@@ -74,7 +98,7 @@ def header(lang: str, alt: dict[str, str] | None = None, active: str = "") -> st
             f'<nav class="dmn">{links}</nav>'
             f'<a class="dmp" href="{home}#portofoliu">{t["pf"]}</a>'
             f'<a class="dmu" href="{home}&amp;sub=1">{t["sub"]}</a>'
-            f'<div class="dmg">{langs}</div></div></header>')
+            f'<div class="dmg">{langs}</div></div></header>' + back_bar(lang))
 
 
 def apply_static(root: Path) -> list[str]:
@@ -87,12 +111,27 @@ def apply_static(root: Path) -> list[str]:
             s = f.read_text(encoding="utf-8")
             new = header(lang, by if key != "impressum" else None, active="products" if key == "products" else
                          "accuracy" if key == "accuracy" else "")
-            s2, n = re.subn(r"(?:<style>\s*header\.dmh.*?</style>)?<header\b.*?</header>", lambda m: new, s, count=1, flags=re.S)
+            s2, n = re.subn(r"(?:<style>\s*header\.dmh.*?</style>)?<header\b.*?</header>(?:<style>\.dmback.*?</style><div class=\"dmback\">.*?</div>)?",
+                            lambda m: new, s, count=1, flags=re.S)
             if n:
                 f.write_text(s2, encoding="utf-8")
                 done.append(url)
     return done
 
 
+def apply_back(root: Path) -> int:
+    """Adauga sageata „Inapoi” in paginile deja publicate care au meniul comun (rapoarte, pick-uri, Weekly View...)."""
+    n = 0
+    for f in root.rglob("*.html"):
+        s = f.read_text(encoding="utf-8")
+        m = re.search(r'<html[^>]*\blang="(ro|en|de)"', s)
+        s2, ok = add_back(s, m.group(1) if m else "ro")
+        if ok:
+            f.write_text(s2, encoding="utf-8")
+            n += 1
+    return n
+
+
 if __name__ == "__main__":
     print("\n".join(apply_static(Path(__file__).resolve().parent)))
+    print("sageata Inapoi adaugata in", apply_back(Path(__file__).resolve().parent), "pagini")
