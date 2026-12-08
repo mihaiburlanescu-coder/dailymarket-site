@@ -971,7 +971,15 @@ $("fSub").onsubmit = async e => {
   busy(e.target, true);
   const { error } = await sb.from("subscribers").insert({ email, consent: true, source: "site", lang: RO ? "ro" : DE ? "de" : "en" });
   busy(e.target, false);
-  if (error && (error.code === "23505" || /duplicate/i.test(error.message))) return subMsg(L("This address is already subscribed.", "Adresa aceasta este deja abonată."), true);
+  if (error && (error.code === "23505" || /duplicate/i.test(error.message))) {
+    // deja abonat (de pe alt dispozitiv): il recunoastem si pe acesta - vede Votul saptamanii, fara bara NAGA
+    store("dm_sub", "1"); hideBar(); track("member", "resub");
+    subMsg(L("This address is already subscribed – we now recognise you on this device too.",
+      "Adresa aceasta este deja abonată – acum te recunoaștem și pe acest dispozitiv.",
+      "Diese Adresse ist bereits angemeldet – jetzt erkennen wir dich auch auf diesem Gerät."), true);
+    setTimeout(() => location.reload(), 1800);
+    return;
+  }
   if (error) return subMsg(L("We could not save your address. Please try again in a few minutes.", "Nu am putut salva adresa. Mai încearcă o dată peste câteva minute."));
   e.target.reset();
   subMsg(L("Done! You will get the first email tomorrow morning. Thank you!", "Gata! Primești primul email mâine dimineață. Mulțumim!"), true);
