@@ -1272,6 +1272,17 @@ function renderOdy() {
 const VOTE_OPTS = { q: L("Would you have taken this trade?", "Ai fi luat și tu poziția asta?", "Hättest du diesen Trade auch gemacht?"),
   o: [["yes", "✅", L("Yes", "Da", "Ja")], ["wait", "🤔", L("I'd wait", "Aș aștepta", "Ich würde warten")], ["no", "❌", L("No", "Nu", "Nein")]] };
 const VOTE_URL = TRACK_URL.replace(/track$/, "vote");
+// abonat recunoscut pe orice dispozitiv: linkurile din emailurile Daily Market au ?m=<cod de abonat>
+(async () => {
+  const mt = new URLSearchParams(location.search).get("m");
+  if (!mt) return;
+  try { const u = new URL(location.href); u.searchParams.delete("m"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+  if (read("dm_sub")) return;
+  try {
+    const r = await (await fetch(VOTE_URL + "?k=member&t=" + encodeURIComponent(mt))).json();
+    if (r && r.ok) { store("dm_sub", "1"); track("member", "email"); location.reload(); }
+  } catch (e) {}
+})();
 // id aleator al dispozitivului, ca votul sa fie recunoscut la revenire; serverul are si o rezerva pentru browserele care nu pastreaza nimic
 let _vid = null;
 function voterId() {
