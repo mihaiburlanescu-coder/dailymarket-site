@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dailymarketlab.com/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://dailymarketlab.com/en/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://dailymarketlab.com/ro/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dailymarketlab.com/?lang=ro</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailymarketlab.com/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://dailymarketlab.com/en/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://dailymarketlab.com/ro/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailymarketlab.com/?lang=ro</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://dailymarketlab.com/about.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/despre.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://dailymarketlab.com/products.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -12,7 +12,7 @@
   <url><loc>https://dailymarketlab.com/acuratete.html</loc><changefreq>daily</changefreq><priority>0.5</priority></url>
   <url><loc>https://dailymarketlab.com/terms.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://dailymarketlab.com/privacy.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
-  <url><loc>https://dailymarketlab.com/?lang=de</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dailymarketlab.com/?lang=de</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/ueber-uns.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://dailymarketlab.com/produkte.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://dailymarketlab.com/genauigkeit.html</loc><changefreq>daily</changefreq><priority>0.5</priority></url>
@@ -24,6 +24,7 @@
   <url><loc>https://dailymarketlab.com/newsletter-en.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/newsletter-de.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/newsletter.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://dailymarketlab.com/en/market-report-2026-12-10.html</loc><lastmod>2026-12-10</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/market-report-2026-12-09.html</loc><lastmod>2026-12-09</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/market-report-2026-12-08.html</loc><lastmod>2026-12-08</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/market-report-2026-12-07.html</loc><lastmod>2026-12-07</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
@@ -57,6 +58,7 @@
   <url><loc>https://dailymarketlab.com/en/market-report-2026-10-28.html</loc><lastmod>2026-10-28</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/market-report-2026-10-27.html</loc><lastmod>2026-10-27</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/market-report-2026-10-26.html</loc><lastmod>2026-10-26</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dailymarketlab.com/ro/raport-piete-2026-12-10.html</loc><lastmod>2026-12-10</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/raport-piete-2026-12-09.html</loc><lastmod>2026-12-09</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/raport-piete-2026-12-08.html</loc><lastmod>2026-12-08</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/raport-piete-2026-12-07.html</loc><lastmod>2026-12-07</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
@@ -94,7 +96,8 @@
   <url><loc>https://dailymarketlab.com/ro/raport-piete-2026-10-22.html</loc><lastmod>2026-10-22</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/raport-piete-2026-10-21.html</loc><lastmod>2026-10-21</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/raport-piete-2026-10-20.html</loc><lastmod>2026-10-20</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/de/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dailymarketlab.com/de/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dailymarketlab.com/de/marktbericht-2026-12-10.html</loc><lastmod>2026-12-10</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/marktbericht-2026-12-09.html</loc><lastmod>2026-12-09</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/marktbericht-2026-12-08.html</loc><lastmod>2026-12-08</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/marktbericht-2026-12-07.html</loc><lastmod>2026-12-07</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
@@ -302,10 +305,11 @@
   <url><loc>https://dailymarketlab.com/ro/weekly/nvidia-perspectiva-2026-10-26.html</loc><lastmod>2026-10-26</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/weekly/google-perspectiva-2026-10-26.html</loc><lastmod>2026-10-26</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/weekly/microsoft-perspectiva-2026-10-26.html</loc><lastmod>2026-10-26</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dailymarketlab.com/ro/pick/petrol-wti-vanzare-2026-12-10.html</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/pick/c3ai-vanzare-2026-12-09.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/ro/pick/ethusd-vanzare-2026-12-08.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/ro/pick/btcusd-vanzare-2026-12-07.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/ro/pick/nvidia-vanzare-2026-12-03.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dailymarketlab.com/ro/pick/ethusd-vanzare-2026-12-08.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dailymarketlab.com/ro/pick/btcusd-vanzare-2026-12-07.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dailymarketlab.com/ro/pick/nvidia-vanzare-2026-12-03.html</loc><lastmod>2026-12-09</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/pick/usdjpy-cumparare-2026-12-02.html</loc><lastmod>2026-12-08</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/pick/eurusd-vanzare-2026-12-01.html</loc><lastmod>2026-12-02</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/pick/sp500-vanzare-2026-11-30.html</loc><lastmod>2026-12-04</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
@@ -327,11 +331,12 @@
   <url><loc>https://dailymarketlab.com/ro/pick/dax-cumparare-2026-11-06.html</loc><lastmod>2026-11-06</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/pick/dax-cumparare-2026-11-05.html</loc><lastmod>2026-11-06</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/ro/pick/aur-vanzare-2026-11-04.html</loc><lastmod>2026-11-04</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/ro/pick/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailymarketlab.com/ro/pick/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailymarketlab.com/en/pick/oil-wti-sell-2026-12-10.html</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/pick/c3ai-sell-2026-12-09.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://dailymarketlab.com/en/pick/ethusd-sell-2026-12-08.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://dailymarketlab.com/en/pick/btcusd-sell-2026-12-07.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://dailymarketlab.com/en/pick/nvidia-sell-2026-12-03.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dailymarketlab.com/en/pick/ethusd-sell-2026-12-08.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dailymarketlab.com/en/pick/btcusd-sell-2026-12-07.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dailymarketlab.com/en/pick/nvidia-sell-2026-12-03.html</loc><lastmod>2026-12-09</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/pick/usdjpy-buy-2026-12-02.html</loc><lastmod>2026-12-08</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/pick/eurusd-sell-2026-12-01.html</loc><lastmod>2026-12-02</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/pick/sp500-sell-2026-11-30.html</loc><lastmod>2026-12-04</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
@@ -353,11 +358,12 @@
   <url><loc>https://dailymarketlab.com/en/pick/dax-buy-2026-11-06.html</loc><lastmod>2026-11-06</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/pick/dax-buy-2026-11-05.html</loc><lastmod>2026-11-06</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
   <url><loc>https://dailymarketlab.com/en/pick/gold-sell-2026-11-04.html</loc><lastmod>2026-11-04</lastmod><changefreq>never</changefreq><priority>0.7</priority></url>
-  <url><loc>https://dailymarketlab.com/en/pick/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailymarketlab.com/en/pick/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailymarketlab.com/de/pick/oel-wti-verkaufen-2026-12-10.html</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/pick/c3ai-verkaufen-2026-12-09.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/de/pick/ethusd-verkaufen-2026-12-08.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/de/pick/btcusd-verkaufen-2026-12-07.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/de/pick/nvidia-verkaufen-2026-12-03.html</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dailymarketlab.com/de/pick/ethusd-verkaufen-2026-12-08.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dailymarketlab.com/de/pick/btcusd-verkaufen-2026-12-07.html</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dailymarketlab.com/de/pick/nvidia-verkaufen-2026-12-03.html</loc><lastmod>2026-12-09</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/pick/usdjpy-kaufen-2026-12-02.html</loc><lastmod>2026-12-08</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/pick/eurusd-verkaufen-2026-12-01.html</loc><lastmod>2026-12-02</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/pick/sp500-verkaufen-2026-11-30.html</loc><lastmod>2026-12-04</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
@@ -379,5 +385,5 @@
   <url><loc>https://dailymarketlab.com/de/pick/dax-kaufen-2026-11-06.html</loc><lastmod>2026-11-06</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/pick/dax-kaufen-2026-11-05.html</loc><lastmod>2026-11-06</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
   <url><loc>https://dailymarketlab.com/de/pick/gold-verkaufen-2026-11-04.html</loc><lastmod>2026-11-04</lastmod><changefreq>never</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dailymarketlab.com/de/pick/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailymarketlab.com/de/pick/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 </urlset>
