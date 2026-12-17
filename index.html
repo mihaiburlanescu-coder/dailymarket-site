@@ -378,7 +378,7 @@
   <!-- AUTENTIFICARE -->
   <section id="auth" class="auth card" hidden>
     <h1 id="authTitle">Sign in</h1>
-    <p class="sub" data-ro="Raport zilnic: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · BTC/USD · ETH/USD" data-de="Tagesbericht: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILBER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · BTC/USD · ETH/USD">Daily report: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · BTC/USD · ETH/USD</p>
+    <p class="sub" data-ro="Raport zilnic: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD" data-de="Tagesbericht: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILBER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD">Daily report: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD</p>
     <div class="tabs">
       <button id="tLogin" class="on" type="button" data-ro="Autentificare" data-de="Anmelden">Sign in</button>
       <button id="tSignup" type="button" data-ro="Cont nou" data-de="Neues Konto">New account</button>
@@ -594,7 +594,7 @@ const framePara = t => `<p style='font-family:sans-serif;padding:20px'>${t}</p>`
 // asa ca meniul il adauga si il comanda pagina principala)
 const INS_GRP = { SP500: "Indici", NASDAQ100: "Indici", DAX: "Indici", BET: "Indici", VIX: "Indici", WTI: "Mărfuri", GOLD: "Mărfuri", SILVER: "Mărfuri",
   EURUSD: "Valute", GBPUSD: "Valute", USDJPY: "Valute", NVIDIA: "Acțiuni", GOOGLE: "Acțiuni", MICROSOFT: "Acțiuni", APPLE: "Acțiuni", BROADCOM: "Acțiuni",
-  MICRON: "Acțiuni", C3AI: "Acțiuni", INFINEON: "Acțiuni", BTCUSD: "Crypto", ETHUSD: "Crypto", SOLUSD: "Crypto" };
+  MICRON: "Acțiuni", C3AI: "Acțiuni", INFINEON: "Acțiuni", SIEMENSENERGY: "Acțiuni", DTELEKOM: "Acțiuni", BTCUSD: "Crypto", ETHUSD: "Crypto", SOLUSD: "Crypto" };
 const insNorm = t => (t || "").toUpperCase().replace(/[\s/.\-]/g, "");
 function insMenu(d, fit) {
   const bar = d.querySelector(".dm-bar");
@@ -1383,7 +1383,7 @@ function bindMv(sc) {
 // --- semaforul de risc: cât se mișcă piețele mâine (mișcarea tipică, nu direcția) + primele știri, în coloana din dreapta ---
 const RISK_NAME = { SP500: "SP500", NASDAQ100: "Nasdaq 100", DAX: "DAX", WTI: L("Oil (WTI)", "Petrol (WTI)", "Öl (WTI)"), GOLD: L("Gold", "Aur", "Gold"),
   SILVER: L("Silver", "Argint", "Silber"), EURUSD: "EUR/USD", GBPUSD: "GBP/USD", USDJPY: "USD/JPY", NVIDIA: "Nvidia",
-  GOOGLE: "Google", MICROSOFT: "Microsoft", C3AI: "C3.ai", INFINEON: "Infineon", BTCUSD: "Bitcoin", ETHUSD: "Ethereum", SOLUSD: "Solana", APPLE: "Apple", BROADCOM: "Broadcom", MICRON: "Micron", BET: "BET" };
+  GOOGLE: "Google", MICROSOFT: "Microsoft", C3AI: "C3.ai", INFINEON: "Infineon", SIEMENSENERGY: "Siemens Energy", DTELEKOM: "Deutsche Telekom", BTCUSD: "Bitcoin", ETHUSD: "Ethereum", SOLUSD: "Solana", APPLE: "Apple", BROADCOM: "Broadcom", MICRON: "Micron", BET: "BET" };
 const RISK_GRP = [["Indici", L("Indices", "Indici", "Indizes")], ["Mărfuri", L("Commodities", "Mărfuri", "Rohstoffe")],
   ["Valute", L("Currencies", "Valute", "Devisen")], ["Acțiuni", L("Stocks", "Acțiuni", "Aktien")], ["Crypto", L("Crypto", "Crypto", "Krypto")]];
 const RISK_COL = { g: "#16a34a", y: "#f59e0b", r: "#dc2626" };
