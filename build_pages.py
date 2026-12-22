@@ -15,6 +15,8 @@ import html
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 import build_picks
@@ -45,10 +47,18 @@ ASSET_SLUG = {"SP500": ("sp500", "sp500"), "NASDAQ100": ("nasdaq100", "nasdaq100
               "APPLE": ("apple", "apple"), "BROADCOM": ("broadcom", "broadcom"), "MICRON": ("micron", "micron")}
 
 
-def sb(path: str):
+def sb(path: str, tries: int = 3):
+    """Cerere la Supabase; reincearca la erori temporare (500/502/503/504, timeout)."""
     req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/{path}", headers={"apikey": ANON, "Authorization": f"Bearer {ANON}"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read().decode("utf-8"))
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as ex:
+            code = getattr(ex, "code", None)
+            if k == tries - 1 or (code is not None and code not in (500, 502, 503, 504)):
+                raise
+            time.sleep(5 * (k + 1))
 
 
 def long_date(d: str, lang: str) -> str:
@@ -368,9 +378,15 @@ def main() -> None:
     need = [d for d in dates if (d, "ro") not in have or (d, "en") not in have or (d in de_db and (d, "de") not in have)] + dates[:REBUILD_LAST]
     need = sorted(set(need), reverse=True)
     rows = {}
-    for i in range(0, len(need), 5):  # rapoartele sunt mari: cate 5 pe cerere
-        batch = need[i:i + 5]
-        for r in sb("reports?select=session_date,html,html_en,html_de&session_date=in.(" + ",".join(batch) + ")"):
+    # rapoartele au ~3 MB fiecare (RO+EN+DE): cate 2 pe cerere; daca o cerere tot pica, le luam pe rand
+    # (22.12.2026: cererea de 5 rapoarte a dat 500 la Supabase)
+    for i in range(0, len(need), 2):
+        batch = need[i:i + 2]
+        try:
+            got = sb("reports?select=session_date,html,html_en,html_de&session_date=in.(" + ",".join(batch) + ")")
+        except urllib.error.HTTPError:
+            got = [r for d in batch for r in sb(f"reports?select=session_date,html,html_en,html_de&session_date=eq.{d}")]
+        for r in got:
             rows[r["session_date"]] = r
     # disponibilitatea limbilor (pentru hreflang): RO exista mereu; EN daca avem html_en sau pagina deja generata
     en_ok = {d for d in dates if (d, "en") in have}
