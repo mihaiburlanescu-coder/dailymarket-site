@@ -378,7 +378,7 @@
   <!-- AUTENTIFICARE -->
   <section id="auth" class="auth card" hidden>
     <h1 id="authTitle">Sign in</h1>
-    <p class="sub" data-ro="Raport zilnic: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD" data-de="Tagesbericht: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILBER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD">Daily report: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · C3.AI · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD</p>
+    <p class="sub" data-ro="Raport zilnic: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD" data-de="Tagesbericht: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILBER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD">Daily report: SP500 · NASDAQ100 · DAX · VIX · WTI · GOLD · SILVER · EUR/USD · GBP/USD · USD/JPY · NVIDIA · GOOGLE · MICROSOFT · APPLE · BROADCOM · MICRON · INFINEON · SIEMENS ENERGY · DEUTSCHE TELEKOM · BTC/USD · ETH/USD</p>
     <div class="tabs">
       <button id="tLogin" class="on" type="button" data-ro="Autentificare" data-de="Anmelden">Sign in</button>
       <button id="tSignup" type="button" data-ro="Cont nou" data-de="Neues Konto">New account</button>
@@ -1148,7 +1148,7 @@ async function showPf() {
       <li><b>O dată pe lună</b>, în prima zi de tranzacționare, ne uităm la toate piețele din raport (fără VIX, care nu se tranzacționează direct).</li>
       <li><b>Păstrăm doar piețele cu trend clar</b>: prețul a urcat (sau a scăzut) în ultimele 3, 6 <i>și</i> 12 luni. Dacă perioadele nu sunt de acord, piața e lăsată deoparte.</li>
       <li><b>Alegem cele mai puternice 5 trenduri</b>, măsurate față de cât de agitată e piața. Cumpărăm ce urcă și vindem ce scade.</li>
-      <li><b>Riscul e împărțit egal.</b> O piață liniștită (ex. EUR/USD) primește o sumă mai mare, una agitată (ex. C3.ai, argint) una mai mică; cel mult 35% într-o singură poziție. Ce rămâne stă în numerar.</li>
+      <li><b>Riscul e împărțit egal.</b> O piață liniștită (ex. EUR/USD) primește o sumă mai mare, una agitată (ex. argint) una mai mică; cel mult 35% într-o singură poziție. Ce rămâne stă în numerar.</li>
       <li><b>Fiecare poziție are un stop</b> la aproximativ două mișcări lunare obișnuite. În cursul lunii ieșim doar dacă e atins stopul – nu după știri sau după semnalul zilnic.</li>
     </ol>
     <h3>Ce a arătat testul pe istoric (2008 – octombrie 2026)</h3>
@@ -1169,7 +1169,7 @@ async function showPf() {
       <li><b>Einmal im Monat</b>, am ersten Handelstag, betrachten wir alle Märkte aus dem Bericht (außer dem VIX, der nicht direkt handelbar ist).</li>
       <li><b>Wir behalten nur Märkte mit klarem Trend</b>: Der Kurs ist in den letzten 3, 6 <i>und</i> 12 Monaten gestiegen (oder gefallen). Wenn die Zeiträume nicht übereinstimmen, bleibt der Markt außen vor.</li>
       <li><b>Wir wählen die 5 stärksten Trends</b>, gemessen daran, wie unruhig der jeweilige Markt ist. Wir kaufen, was steigt, und verkaufen, was fällt.</li>
-      <li><b>Das Risiko wird gleich verteilt.</b> Ein ruhiger Markt (z. B. EUR/USD) bekommt einen größeren Betrag, ein unruhiger (z. B. C3.ai, Silber) einen kleineren; höchstens 35 % in einer einzelnen Position. Der Rest bleibt in Cash.</li>
+      <li><b>Das Risiko wird gleich verteilt.</b> Ein ruhiger Markt (z. B. EUR/USD) bekommt einen größeren Betrag, ein unruhiger (z. B. Silber) einen kleineren; höchstens 35 % in einer einzelnen Position. Der Rest bleibt in Cash.</li>
       <li><b>Jede Position hat einen Stopp</b> bei etwa zwei üblichen Monatsbewegungen. Im Laufe des Monats steigen wir nur aus, wenn der Stopp erreicht wird – nicht wegen Nachrichten oder des Tagessignals.</li>
     </ol>
     <h3>Was der historische Test gezeigt hat (2008 – Oktober 2026)</h3>
@@ -1190,7 +1190,7 @@ async function showPf() {
       <li><b>Once a month</b>, on the first trading day, we look at every market in the report (except the VIX, which cannot be traded directly).</li>
       <li><b>We keep only markets with a clear trend</b>: the price has risen (or fallen) over the last 3, 6 <i>and</i> 12 months. If the periods disagree, the market is left out.</li>
       <li><b>We pick the 5 strongest trends</b>, measured against how turbulent each market is. We buy what is rising and sell what is falling.</li>
-      <li><b>Risk is split equally.</b> A calm market (e.g. EUR/USD) gets a larger amount, a turbulent one (e.g. C3.ai, silver) a smaller one; at most 35% in any single position. The rest stays in cash.</li>
+      <li><b>Risk is split equally.</b> A calm market (e.g. EUR/USD) gets a larger amount, a turbulent one (e.g. silver) a smaller one; at most 35% in any single position. The rest stays in cash.</li>
       <li><b>Every position has a stop</b> at about two typical monthly moves. During the month we exit only if the stop is hit – not on news or on the daily signal.</li>
     </ol>
     <h3>What the historical test showed (2008 – October 2026)</h3>
